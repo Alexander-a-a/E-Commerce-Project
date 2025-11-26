@@ -3,15 +3,35 @@ var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
+const db = require('./models');
+
+
+const userService = new UserService(db);
+const authService = new AuthService(db, userService);
+
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+
+
+
+
+const { sequelize } = db;
 
 var app = express();
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
+
+sequelize.sync({ alter: true })
+  .then(() => {
+    console.log('Database synced');
+  })
+  .catch((err) => {
+    console.error('Error syncing database:', err);
+  });
+
 
 app.use(logger('dev'));
 app.use(express.json());
@@ -22,20 +42,40 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 
-// catch 404 and forward to error handler
-app.use(function(req, res, next) {
-  next(createError(404));
+
+// 404 handler 
+app.use((req, res) => {
+  return res.status(404).json({
+    status: "fail",
+    data: { 
+      statusCode: 404, 
+      result: "Not found" 
+    }
+  });
 });
 
-// error handler
-app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
-  res.locals.message = err.message;
-  res.locals.error = req.app.get('env') === 'development' ? err : {};
+// Central error handler 
+app.use((err, req, res, next) => {
+  const status = err.httpStatus || 500;
 
-  // render the error page
-  res.status(err.status || 500);
-  res.render('error');
+  if (status >= 400 && status < 500) {
+    return res.status(status).json({
+      status: "fail",
+      data: {
+        statusCode: status,
+        result: err.message || "Request failed"
+      }
+    });
+  }
+
+  
+  return res.status(500).json({
+    status: "error",
+    data: {
+      statusCode: status,
+      result: "Internal Server Error"
+    }
+  });
 });
 
 module.exports = app;
