@@ -16,13 +16,13 @@ class RoleService {
         }
 
 
-        const existingCustomer = await this.Roles.findOne({
-            where: { name: 'customer' }
+        const existingUser = await this.Roles.findOne({
+            where: { name: 'user' }
         });
 
-        if(!existingCustomer) {
+        if(!existingUser) {
             await this.Roles.create({
-                name: 'customer'
+                name: 'user'
             });
         } 
     }

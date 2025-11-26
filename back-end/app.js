@@ -5,6 +5,9 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const db = require('./models');
 
+const UserService = require('./services/UserService');
+const AuthService = require('./services/AuthService');
+
 
 const userService = new UserService(db);
 const authService = new AuthService(db, userService);
@@ -13,7 +16,7 @@ const authService = new AuthService(db, userService);
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 
-
+ 
 
 
 const { sequelize } = db;
