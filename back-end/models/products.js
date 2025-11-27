@@ -21,6 +21,16 @@ module.exports = (sequelize, Sequelize) => {
         image: {
             type: Sequelize.DataTypes.STRING,
             allowNull: false
+        },
+        quantity: {
+            type: Sequelize.DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0
+        },
+        isDeleted: {
+            type: Sequelize.DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: false
         }
     },{
         timestamps: true

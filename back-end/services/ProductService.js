@@ -1,13 +1,226 @@
 class ProductService {
     constructor(db) {
         this.Products = db.Products;
+        this.Brand = db.Brand;
+        this.Category = db.Category;
     }
 
 
-    async create(name, price, description, image, brandId, categoryId) {
+    async create(payload) {
+
+        
+        if (!payload) {
+            const err = new Error("Payload is required");
+            err.httpStatus = 400;
+            err.code = "APP_BAD_REQUEST";
+            throw err;
+        }
+
+        const { name, price, description, image, brandId, categoryId, quantity } = payload;
 
         const nameNorm = (name || '').trim();
-        const priceNorm = (price || '').trim();
+        const priceNorm = String(price ?? '').trim();
+        const descriptionNorm = (description || '').trim();
+        const imageNorm = (image || '').trim();
+        const brandIdNorm =Number(brandId);
+        const categoryIdNorm = Number(categoryId);
+        
+
+        if (!nameNorm) {
+            const err = new Error('Name is required'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (!descriptionNorm) {
+            const err = new Error('Description is required'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (!priceNorm) {
+            const err = new Error('Price is required'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (!imageNorm) {
+            const err = new Error('Image is required'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        const priceNumber = parseFloat(priceNorm);
+
+        if (Number.isNaN(priceNumber)) {
+            const err = new Error('Price must be a number'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (priceNumber <= 0) {
+            const err = new Error('Price must be more than 0'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (!brandIdNorm) {
+            const err = new Error('BrandId is required'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (!categoryIdNorm) {
+            const err = new Error('CategoryId is required'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (!Number.isInteger(brandIdNorm) || brandIdNorm <= 0) {
+            const err = new Error('BrandId must be a positive integer'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (!Number.isInteger(categoryIdNorm) || categoryIdNorm <= 0) {
+            const err = new Error('CategoryId must be a positive integer'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+
+        if (quantity === undefined || quantity === null) {
+            const err = new Error('Quantity is required'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        const quantityNumber = Number(quantity);
+
+        if (!Number.isInteger(quantityNumber) || quantityNumber < 0) {
+            const err = new Error('Quantity must be a non-negative integer'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+
+        try {
+            const newProduct = await this.Products.create({
+                name: nameNorm,
+                price: priceNumber,
+                description: descriptionNorm,
+                image: imageNorm,
+                brandId: brandIdNorm,
+                categoryId: categoryIdNorm,
+                quantity: quantityNumber
+
+            });
+
+            return newProduct;
+            
+        } catch (err) {
+            err.httpStatus = err.httpStatus || 500;
+            err.code = err.code || 'APP_INTERNAL';
+            throw err;
+        }
+    }
+
+    async getAllProducts() {
+        const products = await this.Products.findAll({
+
+        });
+
+        return products;
+    }
+
+
+    async getProductById(productId) {
+
+        if (!productId) {
+            const err = new Error("ProductId is required");
+            err.httpStatus = 400;
+            err.code = "APP_BAD_REQUEST";
+            throw err;
+        }
+
+        const productIdNorm =Number(productId);
+
+        if (!Number.isInteger(productIdNorm) || productIdNorm <= 0) {
+            const err = new Error('ProductId must be a positive integer'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        const product = await this.Products.findOne({
+            where: {
+                id: productIdNorm
+            }
+        });
+
+        if (!product) {
+            const err = new Error("Product not found");
+            err.httpStatus = 404;
+            err.code = "APP_NOT_FOUND";
+            throw err;
+        }
+
+        return product;
+    }
+
+
+    async updateProduct(productId, payload) {
+        if (!productId) {
+            const err = new Error("ProductId is required");
+            err.httpStatus = 400;
+            err.code = "APP_BAD_REQUEST";
+            throw err;
+        }
+
+        const productIdNorm =Number(productId);
+
+        if (!Number.isInteger(productIdNorm) || productIdNorm <= 0) {
+            const err = new Error('ProductId must be a positive integer'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        if (!payload) {
+            const err = new Error("Payload is required");
+            err.httpStatus = 400;
+            err.code = "APP_BAD_REQUEST";
+            throw err;
+        }
+
+
+        const existingProduct = await this.Products.findOne({
+            where: { id: productIdNorm }
+        });
+
+        if (!existingProduct) {
+            const err = new Error("Product not found");
+            err.httpStatus = 404;
+            err.code = "APP_NOT_FOUND";
+            throw err;
+        }
+
+        const { name, price, description, image, brandId, categoryId, quantity } = payload;
+
+        const nameNorm = (name || '').trim();
+        const priceNorm = String(price ?? '').trim();
         const descriptionNorm = (description || '').trim();
         const imageNorm = (image || '').trim();
         const brandIdNorm =Number(brandId);
@@ -85,26 +298,95 @@ class ProductService {
             throw err;
         }
 
-
-
-
-        try {
-            const newProduct = await this.Products.create({
-                name: nameNorm,
-                price: priceNumber,
-                description: descriptionNorm,
-                image: imageNorm,
-                brandId: brandIdNorm,
-                categoryId: categoryIdNorm
-
-            });
-
-            return newProduct;
-            
-        } catch (err) {
-            err.httpStatus = err.httpStatus || 500;
-            err.code = err.code || 'APP_INTERNAL';
+        if (quantity === undefined || quantity === null) {
+            const err = new Error('Quantity is required'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
             throw err;
         }
+
+        const quantityNumber = Number(quantity);
+
+        if (!Number.isInteger(quantityNumber) || quantityNumber < 0) {
+            const err = new Error('Quantity must be a non-negative integer'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+
+
+        await existingProduct.update({
+            name: nameNorm,
+            price: priceNumber,
+            description: descriptionNorm,
+            image: imageNorm,
+            brandId: brandIdNorm,
+            categoryId: categoryIdNorm,
+            quantity: quantityNumber
+        });
+
+        const updatedProduct = await this.Products.findOne({
+            where: { id: productIdNorm }
+        });
+
+        return updatedProduct;
+ 
+    }
+
+
+    async deleteProduct(productId) {
+        if (!productId) {
+            const err = new Error("ProductId is required");
+            err.httpStatus = 400;
+            err.code = "APP_BAD_REQUEST";
+            throw err;
+        }
+
+        const productIdNorm =Number(productId);
+
+        if (!Number.isInteger(productIdNorm) || productIdNorm <= 0) {
+            const err = new Error('ProductId must be a positive integer'); 
+            err.httpStatus = 400; 
+            err.code = 'APP_BAD_REQUEST'; 
+            throw err;
+        }
+
+        const product = await this.Products.findOne({
+            where: { id: productIdNorm }
+        });
+        
+
+        if (!product) {
+            const err = new Error("Product not found");
+            err.httpStatus = 404;
+            err.code = "APP_NOT_FOUND";
+            throw err;
+        }
+
+        if (product.isDeleted) {
+            return { deletedProduct: true };
+        
+
+        }
+
+
+        await product.update({
+            isDeleted: true
+        });
+
+        return { deletedProduct: true };
+
+        
+    }
+
+    async getDeleted() {
+        const deletedProducts = await this.Products.findAll({
+            where: { isDeleted: true }
+        });
+
+        return deletedProducts;
     }
 }
+
+module.exports = ProductService;

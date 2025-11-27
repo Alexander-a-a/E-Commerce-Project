@@ -180,7 +180,7 @@ class UserService {
 
 
   async getAllUsers() {
-    const users = await this.Users.findAll({
+    const users = await this.Users.getAll({
       attributes: {
         exclude: ['password']
       }
