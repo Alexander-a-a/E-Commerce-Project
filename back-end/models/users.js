@@ -35,6 +35,14 @@ module.exports = (sequelize, Sequelize) => {
         telephone: {
             type: Sequelize.DataTypes.STRING,
             allowNull: false
+        },
+        roleId: {
+            type: Sequelize.DataTypes.INTEGER,
+            allowNull: false
+        },
+        membershipId: {
+            type: Sequelize.DataTypes.INTEGER,
+            allowNull: false
         }
     },{
         timestamps: true

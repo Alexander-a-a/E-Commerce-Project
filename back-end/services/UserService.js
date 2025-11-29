@@ -9,7 +9,7 @@ class UserService {
 
   async create(payload) {
     if (!payload) {
-      const err = new Error("Payload is required!");
+      const err = new Error("Payload is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
@@ -127,20 +127,28 @@ class UserService {
       throw err;
     }
 
-    const rounds = Number(process.env.BCRYPT_ROUNDS) || 10;
-    if (!Number.isInteger(rounds) || rounds < 8) {
-      const err = new Error("Server misconfig: BCRYPT_ROUNDS");
-      err.httpStatus = 500;
-      err.code = "APP_INTERNAL";
-      throw err;
+    let rounds; 
+
+    if (process.env.BCRYPT_ROUNDS !== undefined) {
+      const parsed = Number(process.env.BCRYPT_ROUNDS);
+    
+
+      if (!Number.isInteger(parsed) || parsed < 8) {
+        const err = new Error("Server misconfig: BCRYPT_ROUNDS");
+        err.httpStatus = 500;
+        err.code = "APP_INTERNAL";
+        throw err;
+      }
+
+      rounds = parsed;
+    } else {
+      rounds = 10;
     }
 
-   
     const hashStr = await this.bcrypt.hash(passwordNorm, rounds);
 
-
     const userRole = await this.Roles.findOne({
-      where: { name: 'user' }
+      where: { name: "user" },
     });
 
     if (!userRole) {
@@ -151,7 +159,7 @@ class UserService {
     }
 
     const bronze = await this.Membership.findOne({
-      where: { level: 'Bronze' }
+      where: { level: "Bronze" },
     });
 
     try {
@@ -164,32 +172,36 @@ class UserService {
         address: addressNorm,
         telephone: telephoneNorm,
         roleId: userRole.id,
-        membershipId: bronze ? bronze.id : null
+        membershipId: bronze ? bronze.id : null,
       });
 
-      const plainUser = newUser.get({ plain: true });
-      delete plainUser.password;
-      return plainUser;
+      const safeUser = await this.Users.findOne({
+        where: { id: newUser.id },
+        attributes: {
+          exclude: ['password']
+        }
+      });
+
+
+      return safeUser;
 
     } catch (err) {
       err.httpStatus = err.httpStatus || 500;
-      err.code = err.code || 'APP_INTERNAL';
+      err.code = err.code || "APP_INTERNAL";
       throw err;
     }
   }
 
-
   async getAllUsers() {
-    const users = await this.Users.getAll({
+    const users = await this.Users.findAll({
       attributes: {
-        exclude: ['password']
-      }
+        exclude: ["password"],
+      },
     });
     return users;
   }
 
   async getUserById(userId) {
-
     if (!userId) {
       const err = new Error("UserId is required");
       err.httpStatus = 400;
@@ -198,14 +210,22 @@ class UserService {
     }
 
 
+    const userIdNorm = Number(userId);
+
+    if (!Number.isInteger(userIdNorm) || userIdNorm <= 0) {
+      const err = new Error("UserId must be a positive integer");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
     const user = await this.Users.findOne({
-      where: { id: userId },
+      where: { id: userIdNorm },
       attributes: {
-        exclude: ['password']
-      }
+        exclude: ["password"],
+      },
     });
 
-    
     if (!user) {
       const err = new Error("No user found");
       err.httpStatus = 404;
@@ -217,7 +237,6 @@ class UserService {
   }
 
   async updateUser(userId, payload) {
-
     if (!userId) {
       const err = new Error("UserId is required");
       err.httpStatus = 400;
@@ -232,8 +251,18 @@ class UserService {
       throw err;
     }
 
+
+    const userIdNorm = Number(userId);
+
+    if (!Number.isInteger(userIdNorm) || userIdNorm <= 0) {
+      const err = new Error("UserId must be a positive integer");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
     const existingUser = await this.Users.findOne({
-      where: { id: userId }
+      where: { id: userIdNorm },
     });
 
     if (!existingUser) {
@@ -243,14 +272,8 @@ class UserService {
       throw err;
     }
 
-    const {
-      firstname,
-      lastname,
-      username,
-      email,
-      address,
-      telephone,
-    } = payload;
+    const { firstname, lastname, username, email, address, telephone } =
+      payload;
 
     const firstNameNorm = (firstname || "").trim();
 
@@ -264,15 +287,11 @@ class UserService {
 
     const telephoneNorm = (telephone || "").trim();
 
-
     const uniqueUser = await this.Users.findOne({
       where: {
-        [Op.or]: [
-          { email: emailNorm },
-          { username: userNameNorm }
-        ],
-        id: { [Op.ne]: userId }
-      }
+        [Op.or]: [{ email: emailNorm }, { username: userNameNorm }],
+        id: { [Op.ne]: userIdNorm },
+      },
     });
 
     if (uniqueUser) {
@@ -281,7 +300,6 @@ class UserService {
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
-    
 
     if (!firstNameNorm) {
       const err = new Error("Firstname is required");
@@ -334,28 +352,34 @@ class UserService {
       throw err;
     }
 
-    await existingUser.update({
-      firstname: firstNameNorm,
-      lastname: lastNameNorm,
-      username: userNameNorm,
-      email: emailNorm,
-      address: addressNorm,
-      telephone: telephoneNorm
+    try {
+      await existingUser.update({
+        firstname: firstNameNorm,
+        lastname: lastNameNorm,
+        username: userNameNorm,
+        email: emailNorm,
+        address: addressNorm,
+        telephone: telephoneNorm,
     });
+
+    } catch (err) {
+      err.httpStatus = err.httpStatus || 500;
+      err.code = err.code || "APP_INTERNAL";
+      throw err;
+    }
+
 
     const updatedUser = await this.Users.findOne({
-      where: { id: userId },
+      where: { id: userIdNorm },
       attributes: {
-        exclude: ['password']
-      }
+        exclude: ["password"],
+      },
     });
-    
-    return updatedUser;
 
+    return updatedUser;
   }
 
   async deleteUser(userId) {
-
     if (!userId) {
       const err = new Error("UserId is required");
       err.httpStatus = 400;
@@ -363,8 +387,19 @@ class UserService {
       throw err;
     }
 
+
+    const userIdNorm = Number(userId);
+
+    if (!Number.isInteger(userIdNorm) || userIdNorm <= 0) {
+      const err = new Error("UserId must be a positive integer");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+
     const existingUser = await this.Users.findOne({
-      where: { id: userId }
+      where: { id: userIdNorm },
     });
 
     if (!existingUser) {
@@ -373,15 +408,81 @@ class UserService {
       err.code = "APP_NOT_FOUND";
       throw err;
     }
-    
 
     await this.Users.destroy({
-      where: { id: userId }
+      where: { id: userIdNorm },
     });
-    return { deleted: true};
+
+    return { deleted: true };
   }
 
+  async changeRoles(userId, roleId) {
+    if (!userId) {
+      const err = new Error("UserId is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
 
+    if (!roleId) {
+      const err = new Error("RoleId is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const roleIdNorm = Number(roleId);
+
+    if (!Number.isInteger(roleIdNorm) || roleIdNorm <= 0) {
+      const err = new Error("RoleId must be a positive integer");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const userIdNorm = Number(userId);
+
+    if (!Number.isInteger(userIdNorm) || userIdNorm <= 0) {
+      const err = new Error("UserId must be a positive integer");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const existingUser = await this.Users.findOne({
+      where: { id: userIdNorm },
+    });
+
+    if (!existingUser) {
+      const err = new Error("No user found");
+      err.httpStatus = 404;
+      err.code = "APP_NOT_FOUND";
+      throw err;
+    }
+
+    const existingRole = await this.Roles.findOne({
+      where: { id: roleIdNorm }
+    });
+
+    if (!existingRole) {
+      const err = new Error("No role found");
+      err.httpStatus = 404;
+      err.code = "APP_NOT_FOUND";
+      throw err;
+    }
+
+    await existingUser.update({ roleId: roleIdNorm });
+
+
+    const updatedUser = await this.Users.findOne({
+      where: { id: userIdNorm },
+      attributes: {
+        exclude: ["password"],
+      },
+    });
+
+    return updatedUser;
+  }
 }
 
 module.exports = UserService;
