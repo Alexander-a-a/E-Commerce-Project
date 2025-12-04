@@ -15,6 +15,7 @@ const authService = new AuthService(db, userService);
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+var initRouter = require('./routes/init');
 
  
 
@@ -44,6 +45,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
+app.use('/init', initRouter);
 
 
 // 404 handler 

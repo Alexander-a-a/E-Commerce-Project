@@ -10,8 +10,8 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.DataTypes.INTEGER,
             allowNull: false
         },
-        orderItem: {
-            type: Sequelize.DataTypes.STRING,
+        priceAtPurchase: {
+            type: Sequelize.DataTypes.FLOAT,
             allowNull: false
         }
     },{
