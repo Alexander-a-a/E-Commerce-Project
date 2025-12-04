@@ -18,7 +18,7 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.DataTypes.TEXT,
             allowNull: false
         },
-        image: {
+        imageUrl: {
             type: Sequelize.DataTypes.STRING,
             allowNull: false
         },

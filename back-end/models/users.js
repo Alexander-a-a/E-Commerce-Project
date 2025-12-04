@@ -43,6 +43,11 @@ module.exports = (sequelize, Sequelize) => {
         membershipId: {
             type: Sequelize.DataTypes.INTEGER,
             allowNull: false
+        },
+        totalItemsPurchased: {
+            type: Sequelize.DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0
         }
     },{
         timestamps: true

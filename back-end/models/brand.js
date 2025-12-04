@@ -12,8 +12,8 @@ module.exports = (sequelize, Sequelize) => {
             unique: true
         },
         description: {
-            type: Sequelize.DataTypes.TEXT,
-            allowNull: false
+            type: Sequelize.DataTypes.STRING,
+            allowNull: true
         }
     },{
         timestamps: true

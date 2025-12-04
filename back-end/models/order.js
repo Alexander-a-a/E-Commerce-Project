@@ -6,11 +6,31 @@ module.exports = (sequelize, Sequelize) => {
             primaryKey: true,
             allowNull: false
         },
+        userId: {
+            type: Sequelize.DataTypes.INTEGER,
+            allowNull: false
+        },
+        orderNumber: {
+            type: Sequelize.DataTypes.STRING,
+            allowNull: false
+        },
         status: {
             type: Sequelize.DataTypes.STRING,
             allowNull: false
         },
-        total: {
+        membershipAtPurchase: {
+            type: Sequelize.DataTypes.STRING,
+            allowNull: false
+        },
+        totalBeforeDiscount: {
+            type: Sequelize.DataTypes.FLOAT,
+            allowNull: false
+        },
+        discountAmount: {
+            type: Sequelize.DataTypes.FLOAT,
+            allowNull: false
+        },
+        totalAfterDiscount: {
             type: Sequelize.DataTypes.FLOAT,
             allowNull: false
         }

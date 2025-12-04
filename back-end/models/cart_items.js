@@ -9,6 +9,14 @@ module.exports = (sequelize, Sequelize) => {
         quantity: {
             type: Sequelize.DataTypes.INTEGER,
             allowNull: false
+        },
+        cartId: {
+            type: Sequelize.DataTypes.INTEGER,
+            allowNull: false
+        },
+        productId: {
+            type: Sequelize.DataTypes.INTEGER,
+            allowNull: false
         }
     },{
         timestamps: true

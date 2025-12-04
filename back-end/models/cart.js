@@ -6,6 +6,10 @@ module.exports = (sequelize, Sequelize) => {
             primaryKey: true,
             allowNull: false
         },
+        userId: {
+            type: Sequelize.DataTypes.INTEGER,
+            allowNull: false
+        }
     }, {
         timestamps: true
     });

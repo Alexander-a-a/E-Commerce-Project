@@ -148,11 +148,11 @@ class UserService {
     const hashStr = await this.bcrypt.hash(passwordNorm, rounds);
 
     const userRole = await this.Roles.findOne({
-      where: { name: "user" },
+      where: { name: "User" },
     });
 
     if (!userRole) {
-      const err = new Error("Default role 'user' not found");
+      const err = new Error("Default role 'User' not found");
       err.httpStatus = 500;
       err.code = "APP_INTERNAL";
       throw err;

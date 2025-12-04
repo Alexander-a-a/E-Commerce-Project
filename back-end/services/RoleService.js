@@ -6,23 +6,23 @@ class RoleService {
 
     async ensureDefaultRoles() {
         const existingAdmin = await this.Roles.findOne({
-            where: { name: 'admin'}
+            where: { name: 'Admin'}
         });
 
         if(!existingAdmin) {
             await this.Roles.create({
-                name: 'admin'
+                name: 'Admin'
             });
         }
 
 
         const existingUser = await this.Roles.findOne({
-            where: { name: 'user' }
+            where: { name: 'User' }
         });
 
         if(!existingUser) {
             await this.Roles.create({
-                name: 'user'
+                name: 'User'
             });
         } 
     }

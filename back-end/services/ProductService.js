@@ -70,14 +70,14 @@ class ProductService {
             throw err;
         }
 
-        if (!brandIdNorm) {
+        if (brandId === undefined || brandId === null) {
             const err = new Error('BrandId is required'); 
             err.httpStatus = 400; 
             err.code = 'APP_BAD_REQUEST'; 
             throw err;
         }
 
-        if (!categoryIdNorm) {
+        if (categoryId === undefined || categoryId === null) {
             const err = new Error('CategoryId is required'); 
             err.httpStatus = 400; 
             err.code = 'APP_BAD_REQUEST'; 
@@ -115,13 +115,34 @@ class ProductService {
             throw err;
         }
 
+        const existingBrand = await this.Brand.findOne({
+            where: { id: brandIdNorm }
+        });
+
+        if (!existingBrand) {
+            const err = new Error('Brand not found'); 
+            err.httpStatus = 404; 
+            err.code = 'APP_NOT_FOUND'; 
+            throw err;
+        }
+
+        const existingCategory = await this.Category.findOne({
+            where: { id: categoryIdNorm }
+        });
+
+        if (!existingCategory) {
+            const err = new Error('Category not found'); 
+            err.httpStatus = 404; 
+            err.code = 'APP_NOT_FOUND'; 
+            throw err;
+        }
 
         try {
             const newProduct = await this.Products.create({
                 name: nameNorm,
                 price: priceNumber,
                 description: descriptionNorm,
-                image: imageNorm,
+                imageUrl: imageNorm,
                 brandId: brandIdNorm,
                 categoryId: categoryIdNorm,
                 quantity: quantityNumber
@@ -139,7 +160,7 @@ class ProductService {
 
     async getAllProducts() {
         const products = await this.Products.findAll({
-
+            where: { isDeleted: false }
         });
 
         return products;
@@ -320,7 +341,7 @@ class ProductService {
             name: nameNorm,
             price: priceNumber,
             description: descriptionNorm,
-            image: imageNorm,
+            imageUrl: imageNorm,
             brandId: brandIdNorm,
             categoryId: categoryIdNorm,
             quantity: quantityNumber
