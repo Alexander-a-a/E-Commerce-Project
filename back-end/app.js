@@ -16,6 +16,8 @@ const authService = new AuthService(db, userService);
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var initRouter = require('./routes/init');
+var authRouter = require('./routes/auth');
+var productsRouter = require('./routes/products');
 
  
 
@@ -46,14 +48,16 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/init', initRouter);
+app.use('/auth', authRouter);
+app.use('/products', productsRouter);
 
 
 // 404 handler 
 app.use((req, res) => {
   return res.status(404).json({
-    status: "fail",
+    status: "error",
+    statuscode: 404,
     data: { 
-      statusCode: 404, 
       result: "Not found" 
     }
   });
@@ -65,20 +69,21 @@ app.use((err, req, res, next) => {
 
   if (status >= 400 && status < 500) {
     return res.status(status).json({
-      status: "fail",
+      status: "error",
+      statuscode: status,
       data: {
-        statusCode: status,
         result: err.message || "Request failed"
       }
     });
   }
 
   
-  return res.status(500).json({
+  return res.status(status).json({
     status: "error",
+    statuscode: status,
     data: {
-      statusCode: status,
-      result: "Internal Server Error"
+      result: "Internal Server Error",
+      code: err.code || undefined
     }
   });
 });

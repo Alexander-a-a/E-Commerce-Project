@@ -158,12 +158,52 @@ class ProductService {
         }
     }
 
-    async getAllProducts() {
-        const products = await this.Products.findAll({
-            where: { isDeleted: false }
-        });
+    async getAllProducts(includeDeleted = false) {
+        try {
+            const sequelize = this.Products.sequelize;
 
-        return products;
+            let whereClause = '';
+            const replacements = {};
+
+        if (!includeDeleted) {
+            whereClause = 'WHERE p.isDeleted = :isDeleted';
+            replacements.isDeleted = false;
+        }
+
+        const [rows] = await sequelize.query(
+            `
+            SELECT
+                p.id,
+                p.name,
+                p.price,
+                p.description,
+                p.imageUrl,
+                p.quantity,
+                p.isDeleted,
+                p.createdAt,
+                p.updatedAt,
+                p.brandId,
+                p.categoryId,
+                b.name AS brand,
+                c.name AS category
+            FROM PRODUCTS AS p
+            LEFT JOIN Brands AS b
+                ON p.brandId = b.id
+            LEFT JOIN Categories AS c
+                ON p.categoryId = c.id
+            ${whereClause}
+            ORDER BY p.id ASC
+            `,
+            { replacements }
+        );
+        
+
+        return rows;
+        } catch (err) {
+            err.httpStatus = err.httpStatus || 500;
+            err.code = err.code || 'APP_INTERNAL';
+            throw err;
+        }
     }
 
 

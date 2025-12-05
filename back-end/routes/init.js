@@ -1,7 +1,6 @@
 var express = require("express");
 var router = express.Router();
 const db = require('../models');
-const isAuth = require('../middleware/middleware');
 const MembershipService = require('../services/MembershipService');
 const RoleService = require('../services/RoleService');
 const UserService = require('../services/UserService');
