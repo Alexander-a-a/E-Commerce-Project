@@ -58,7 +58,7 @@ class CartService {
     return { items, total };
   }
 
-  async addItemToCart(userId, productId, quantity) {
+  async addItemToCart(userId, payload) {
     if (!userId) {
       const err = new Error("UserId is required");
       err.httpStatus = 400;
@@ -75,14 +75,23 @@ class CartService {
       throw err;
     }
 
-    if (!productId) {
-      const err = new Error("ProductId is required");
+    if (!payload) {
+      const err = new Error("Payload is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
 
+    const { productId, quantity } = payload;
+
     const productIdNorm = Number(productId);
+
+    if (!productIdNorm) {
+      const err = new Error("ProductId is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
 
     if (!Number.isInteger(productIdNorm) || productIdNorm <= 0) {
       const err = new Error("ProductId must be a positive integer");

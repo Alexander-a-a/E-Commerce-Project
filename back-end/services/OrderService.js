@@ -15,6 +15,41 @@ class OrderService {
     return crypto.randomBytes(4).toString("hex");
   }
 
+   async getUserOrders(userId) {
+    if (!userId) {
+      const err = new Error("UserId is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const userIdNorm = Number(userId);
+
+    if (!Number.isInteger(userIdNorm) || userIdNorm <= 0) {
+      const err = new Error("UserId must be a positive integer");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const orders = await this.Order.findAll({
+      where: { userId: userIdNorm },
+      include: [
+        {
+          model: this.OrderItems,
+          include: [
+            {
+              model: this.Products,
+            },
+          ],
+        },
+      ],
+      order: [["createdAt", "DESC"]],
+    });
+
+    return orders;
+  }
+
   async createOrderFromCart(userId) {
     if (!userId) {
       const err = new Error("UserId is required");
@@ -177,41 +212,6 @@ class OrderService {
       totalAfterDiscount,
       items: itemsSummary,
     };
-  }
-
-  async getOrdersForUser(userId) {
-    if (!userId) {
-      const err = new Error("UserId is required");
-      err.httpStatus = 400;
-      err.code = "APP_BAD_REQUEST";
-      throw err;
-    }
-
-    const userIdNorm = Number(userId);
-
-    if (!Number.isInteger(userIdNorm) || userIdNorm <= 0) {
-      const err = new Error("UserId must be a positive integer");
-      err.httpStatus = 400;
-      err.code = "APP_BAD_REQUEST";
-      throw err;
-    }
-
-    const orders = await this.Order.findAll({
-      where: { userId: userIdNorm },
-      include: [
-        {
-          model: this.OrderItems,
-          include: [
-            {
-              model: this.Products,
-            },
-          ],
-        },
-      ],
-      order: [["createdAt", "DESC"]],
-    });
-
-    return orders;
   }
 
   async getOrderById(orderId, payload) {

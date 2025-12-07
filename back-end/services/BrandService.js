@@ -5,7 +5,14 @@ class BrandService {
     this.Products = db.Products;
   }
 
-  async create(name, description) {
+  async create(payload) {
+    if (!payload) {
+      const err = new Error("Payload is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+    const { name, description } = payload;
 
     const nameNorm = (name || "").trim();
     const descriptionNorm = (description || "").trim();
@@ -87,7 +94,7 @@ class BrandService {
     return brand;
   }
 
-  async update(brandId, name, description) {
+  async update(brandId, payload) {
 
     if (!brandId) {
       const err = new Error("BrandId is required");
@@ -95,6 +102,15 @@ class BrandService {
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
+
+    if (!payload) {
+      const err = new Error("Payload is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const { name, description } = payload;
 
 
     const brandIdNorm = Number(brandId);

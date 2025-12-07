@@ -4,23 +4,20 @@ const isAuth = require("../middleware/middleware");
 const isAdmin = require("../middleware/isAdmin");
 const db = require("../models");
 const ProductService = require("../services/ProductService");
-
 const productService = new ProductService(db);
 
 // Get all
-router.get("/", isAuth, async function (req, res, next) {
+router.get("/", async function (req, res, next) {
   try {
-
-    const isAdmin = req.user && req.user.roleName === "Admin";
-    // if (!req.user.roleName === 'Admin') 
-    const products = await productService.getAllProducts(isAdmin);
+    const includeDeleted = req.user && req.user.name === "Admin";
+    const products = await productService.getAllProducts(includeDeleted);
 
     return res.status(200).json({
       status: "success",
       statuscode: 200,
       data: {
-        result: isAdmin
-        ? "All products (including deleted found)"
+        result: includeDeleted
+        ? "All products (including deleted) found"
         : "Products found",
         products: products,
       },
@@ -30,8 +27,27 @@ router.get("/", isAuth, async function (req, res, next) {
   }
 });
 
+
+// Get deleted only
+router.get("/deleted", isAdmin, async function (req, res, next) {
+  try {
+    const deletedProducts = await productService.getDeleted();
+
+    return res.status(200).json({
+      status: "success",
+      statuscode: 200,
+      data: {
+        result: "Deleted products found",
+        products: deletedProducts
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Get product with id
-router.get("/:id", isAuth, async function (req, res, next) {
+router.get("/:id", async function (req, res, next) {
   try {
     const product = await productService.getProductById(req.params.id);
 
@@ -67,7 +83,7 @@ router.post("/", isAdmin, async function (req, res, next) {
 });
 
 // Update product
-router.put("/:id", isAuth, async function (req, res, next) {
+router.put("/:id", isAdmin, async function (req, res, next) {
   try {
     const product = await productService.updateProduct(req.params.id, req.body);
 
@@ -85,7 +101,7 @@ router.put("/:id", isAuth, async function (req, res, next) {
 });
 
 // Soft delete product
-router.delete("/:id", isAuth, async function (req, res, next) {
+router.delete("/:id", isAdmin, async function (req, res, next) {
   try {
     const product = await productService.deleteProduct(req.params.id);
 
@@ -103,8 +119,25 @@ router.delete("/:id", isAuth, async function (req, res, next) {
 });
 
 
+router.post("/search", async function(req, res, next) {
+  try {
+    const products = await productService.search(req.body);
 
-// // Get all deleted only
-// router.get("/", isAuth, async)
+    return res.status(200).json({
+      status: "success",
+      statuscode: 200,
+      data: {
+        result: "Products found",
+        products: products,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+
+
 
 module.exports = router;

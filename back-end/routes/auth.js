@@ -28,7 +28,7 @@ router.post("/login", async function (req, res, next) {
   }
 });
 
-router.post("/signup", async function (req, res, next) {
+router.post("/register", async function (req, res, next) {
   try {
     const { user, token, tokenType, expiresIn } = await authService.signup(req.body);
 

@@ -5,11 +5,13 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const db = require('./models');
 
+
 const UserService = require('./services/UserService');
 const AuthService = require('./services/AuthService');
+const RoleService = require('./services/RoleService');
 
-
-const userService = new UserService(db);
+const roleService = new RoleService(db)
+const userService = new UserService(db, roleService);
 const authService = new AuthService(db, userService);
 
 
@@ -18,6 +20,10 @@ var usersRouter = require('./routes/users');
 var initRouter = require('./routes/init');
 var authRouter = require('./routes/auth');
 var productsRouter = require('./routes/products');
+var brandsRouter = require('./routes/brands');
+var membershipRouter = require('./routes/membership');
+var cartRouter = require('./routes/cart');
+var orderRouter = require('./routes/order');
 
  
 
@@ -50,6 +56,11 @@ app.use('/users', usersRouter);
 app.use('/init', initRouter);
 app.use('/auth', authRouter);
 app.use('/products', productsRouter);
+app.use('/brands',brandsRouter);
+app.use('/membership', membershipRouter);
+app.use('/cart', cartRouter);
+app.use('/order', orderRouter);
+
 
 
 // 404 handler 

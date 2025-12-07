@@ -1,10 +1,11 @@
 const { Op } = require("sequelize");
 class UserService {
-  constructor(db) {
+  constructor(db, roleService) {
     this.Users = db.Users;
     this.Roles = db.Roles;
     this.Membership = db.Membership;
     this.bcrypt = require("bcrypt");
+    this.roleService = roleService;
   }
 
   async create(payload) {
@@ -482,6 +483,53 @@ class UserService {
     });
 
     return updatedUser;
+  }
+
+
+  async changeUserRoles(userId, roleName) {
+    if (!userId) {
+      const err = new Error("UserId is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const userIdNorm = Number(userId);
+
+    if (!Number.isInteger(userIdNorm) || userIdNorm <= 0) {
+      const err = new Error("UserId must be a positive integer");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const roleNameNorm = (roleName || "").trim();
+
+    if (!roleNameNorm) {
+      const err = new Error("RoleName is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const user = await this.Users.findOne({
+      where: { id: userIdNorm }
+    });
+
+    if (!user) {
+      const err = new Error("User not found");
+      err.httpStatus = 404;
+      err.code = "APP_NOT_FOUND";
+      throw err;
+    }
+
+    const role = await this.roleService.getRoleByName(roleNameNorm);
+
+    user.roleId = role.id;
+    await user.save();
+
+    const { password, ...userWithoutPassword } = user.toJSON();
+    return userWithoutPassword;
   }
 }
 
