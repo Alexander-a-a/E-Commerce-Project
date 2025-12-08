@@ -4,6 +4,7 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const db = require('./models');
+const optionalAuth = require('./middleware/optionalAuth');
 
 
 const UserService = require('./services/UserService');
@@ -24,6 +25,8 @@ var brandsRouter = require('./routes/brands');
 var membershipRouter = require('./routes/membership');
 var cartRouter = require('./routes/cart');
 var orderRouter = require('./routes/order');
+var searchRouter = require('./routes/search');
+var categoryRouter = require('./routes/category');
 
  
 
@@ -36,7 +39,7 @@ var app = express();
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
-sequelize.sync({ alter: true })
+sequelize.sync()
   .then(() => {
     console.log('Database synced');
   })
@@ -55,11 +58,13 @@ app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/init', initRouter);
 app.use('/auth', authRouter);
-app.use('/products', productsRouter);
+app.use('/products',optionalAuth, productsRouter);
 app.use('/brands',brandsRouter);
 app.use('/membership', membershipRouter);
 app.use('/cart', cartRouter);
 app.use('/order', orderRouter);
+app.use('/search', searchRouter);
+app.use('/category', categoryRouter);
 
 
 
@@ -76,6 +81,7 @@ app.use((req, res) => {
 
 // Central error handler 
 app.use((err, req, res, next) => {
+  console.error(err);
   const status = err.httpStatus || 500;
 
   if (status >= 400 && status < 500) {

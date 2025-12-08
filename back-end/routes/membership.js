@@ -1,12 +1,12 @@
 var express = require('express');
 var router = express.Router();
-const isAuth = require("../middleware/middleware");
+const isAdmin = require("../middleware/isAdmin");
 const db = require("../models");
 const MembershipService = require("../services/MembershipService");
 const membershipService = new MembershipService(db);
 
 // Get all
-router.get('/', isAuth, async function(req, res, next) {
+router.get('/', isAdmin, async function(req, res, next) {
   try {
     const memberships = await membershipService.getAll();
 
@@ -24,7 +24,7 @@ router.get('/', isAuth, async function(req, res, next) {
 });
 
 // Get one by id
-router.get('/:id', isAuth, async function(req, res, next) {
+router.get('/:id', isAdmin, async function(req, res, next) {
   try {
     const membership = await membershipService.getById(req.params.id);
 

@@ -278,7 +278,7 @@ class CartService {
     });
 
     if (!cart) {
-      return { cleared: true };
+      return { cleared: false, reason: "No cart found for this user" };
     }
 
     await this.CartItems.destroy({

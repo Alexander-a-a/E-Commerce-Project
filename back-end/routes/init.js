@@ -17,7 +17,11 @@ router.post("/", async function (req, res, next) {
     const result = await initService.init();
     return res.status(200).json({
         status: 'success',
-        data: result
+        statuscode: 200,
+        data: {
+          result: "Data seeded",
+          data: result
+        }
     });
   } catch (err) {
     next(err);

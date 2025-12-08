@@ -51,9 +51,7 @@ class AuthService {
             throw err;
         }
 
-        const username = payload.username;
-        const email = payload.email;
-        const password = payload.password;
+        const { username, email, password } = payload;
 
         const userNameNorm = (username || "").trim();
         const emailNorm = (email || "").trim().toLowerCase();

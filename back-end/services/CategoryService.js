@@ -5,7 +5,15 @@ class CategoryService {
     this.Products = db.Products;
   }
 
-  async create(name, description) {
+  async create(payload) {
+    if (!payload) {
+      const err = new Error("Payload is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const { name, description } = payload;
 
     const nameNorm = (name || "").trim();
     const descriptionNorm = (description || "").trim();
@@ -25,7 +33,7 @@ class CategoryService {
     }
 
     const existingCategory = await this.Category.findOne({
-        where: { name: nameNorm }
+      where: { name: nameNorm },
     });
 
     if (existingCategory) {
@@ -36,13 +44,12 @@ class CategoryService {
     }
 
     try {
-        const newCategory = await this.Category.create({
-            name: nameNorm,
-            description: descriptionNorm
-        });
+      const newCategory = await this.Category.create({
+        name: nameNorm,
+        description: descriptionNorm,
+      });
 
-        return newCategory;
-
+      return newCategory;
     } catch (err) {
       err.httpStatus = err.httpStatus || 500;
       err.code = err.code || "APP_INTERNAL";
@@ -51,15 +58,12 @@ class CategoryService {
   }
 
   async getAll() {
-    const categories = await this.Category.findAll({
-
-    });
+    const categories = await this.Category.findAll({});
 
     return categories;
   }
 
   async getCategoryById(categoryId) {
-
     if (!categoryId) {
       const err = new Error("CategoryId is required");
       err.httpStatus = 400;
@@ -77,7 +81,7 @@ class CategoryService {
     }
 
     const category = await this.Category.findOne({
-        where: { id: categoryIdNorm }
+      where: { id: categoryIdNorm },
     });
 
     if (!category) {
@@ -87,17 +91,25 @@ class CategoryService {
       throw err;
     }
 
-    return category; 
+    return category;
   }
 
-  async update(categoryId, name, description) {
-
+  async update(categoryId, payload) {
     if (!categoryId) {
       const err = new Error("CategoryId is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
+    
+    if (!payload) {
+      const err = new Error("Payload is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const { name, description } = payload;
 
     const categoryIdNorm = Number(categoryId);
     const nameNorm = (name || "").trim();
@@ -124,9 +136,8 @@ class CategoryService {
       throw err;
     }
 
-
     const existingCategory = await this.Category.findOne({
-        where: { id: categoryIdNorm }
+      where: { id: categoryIdNorm },
     });
 
     if (!existingCategory) {
@@ -137,10 +148,10 @@ class CategoryService {
     }
 
     const duplicate = await this.Category.findOne({
-        where: {
-            name: nameNorm,
-            id: {[Op.ne]: categoryIdNorm }
-        }
+      where: {
+        name: nameNorm,
+        id: { [Op.ne]: categoryIdNorm },
+      },
     });
 
     if (duplicate) {
@@ -151,10 +162,10 @@ class CategoryService {
     }
 
     try {
-        await existingCategory.update({
-            name: nameNorm,
-            description: descriptionNorm
-        });
+      await existingCategory.update({
+        name: nameNorm,
+        description: descriptionNorm,
+      });
     } catch (err) {
       err.httpStatus = err.httpStatus || 500;
       err.code = err.code || "APP_INTERNAL";
@@ -162,14 +173,13 @@ class CategoryService {
     }
 
     const updatedCategory = await this.Category.findOne({
-        where: { id: categoryIdNorm }
+      where: { id: categoryIdNorm },
     });
 
     return updatedCategory;
   }
 
   async delete(categoryId) {
-
     if (!categoryId) {
       const err = new Error("CategoryId is required");
       err.httpStatus = 400;
@@ -186,7 +196,7 @@ class CategoryService {
     }
 
     const existingCategory = await this.Category.findOne({
-        where: { id: categoryIdNorm }
+      where: { id: categoryIdNorm },
     });
 
     if (!existingCategory) {
@@ -197,7 +207,7 @@ class CategoryService {
     }
 
     const existingProduct = await this.Products.findOne({
-        where: { categoryId: categoryIdNorm }
+      where: { categoryId: categoryIdNorm },
     });
 
     if (existingProduct) {
@@ -208,10 +218,10 @@ class CategoryService {
     }
 
     await this.Category.destroy({
-        where: { id: categoryIdNorm }
+      where: { id: categoryIdNorm },
     });
 
-    return { deleted: true }
+    return { deleted: true };
   }
 }
 

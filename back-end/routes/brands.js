@@ -26,7 +26,7 @@ router.get("/", async function (req, res, next) {
 });
 
 // Get brand with id
-router.get("/:id", isAuth, async function (req, res, next) {
+router.get("/:id", async function (req, res, next) {
   try {
     const brand = await brandService.getById(req.params.id);
 

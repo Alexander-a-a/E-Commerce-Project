@@ -1,6 +1,5 @@
 var express = require("express");
 var router = express.Router();
-const isAuth = require("../middleware/middleware");
 const isAdmin = require("../middleware/isAdmin");
 const db = require("../models");
 const ProductService = require("../services/ProductService");
@@ -117,27 +116,5 @@ router.delete("/:id", isAdmin, async function (req, res, next) {
     next(err);
   }
 });
-
-
-router.post("/search", async function(req, res, next) {
-  try {
-    const products = await productService.search(req.body);
-
-    return res.status(200).json({
-      status: "success",
-      statuscode: 200,
-      data: {
-        result: "Products found",
-        products: products,
-      },
-    });
-  } catch (err) {
-    next(err);
-  }
-});
-
-
-
-
 
 module.exports = router;
