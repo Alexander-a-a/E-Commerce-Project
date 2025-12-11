@@ -62,7 +62,7 @@ class MembershipService {
     }
 
     const membership = await this.Membership.findOne({
-        where: { id: membershipIdNorm }
+      where: { id: membershipIdNorm },
     });
 
     if (!membership) {
@@ -72,6 +72,85 @@ class MembershipService {
       throw err;
     }
 
+    return membership;
+  }
+
+  async update(id, payload) {
+    if (!id) {
+      const err = new Error("Membership id is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const idNorm = Number(id);
+
+    if (!Number.isInteger(idNorm) || idNorm <= 0) {
+      const err = new Error("MembershipId must be a positive integer");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    if (!payload) {
+      const err = new Error("Payload is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const { level, discountPercent } = payload;
+
+    const membership = await this.Membership.findOne({
+      where: { id: idNorm },
+    });
+
+    if (!membership) {
+      const err = new Error("Membership not found");
+      err.httpStatus = 404;
+      err.code = "APP_NOT_FOUND";
+      throw err;
+    }
+
+    if (level !== undefined) {
+
+      const levelNorm = (level || "").trim();
+
+      if (!levelNorm) {
+        const err = new Error("Level cannot be empty");
+        err.httpStatus = 400;
+        err.code = "APP_BAD_REQUEST";
+        throw err;
+      }
+
+      membership.level = levelNorm;
+    }
+
+    if (discountPercent !== undefined) {
+
+      const raw = String(discountPercent).trim();
+
+      if (raw === "") {
+        const err = new Error("DiscountPercent cannot be empty");
+        err.httpStatus = 400;
+        err.code = "APP_BAD_REQUEST";
+        throw err;
+      }
+
+
+      const discountNorm = Number(raw);
+
+      if (!Number.isFinite(discountNorm) || discountNorm < 0 || discountNorm > 100) {
+        const err = new Error("DiscountPercent must be between 0 and 100");
+        err.httpStatus = 400;
+        err.code = "APP_BAD_REQUEST";
+        throw err;
+      }
+      membership.discountPercent = discountNorm;
+    }
+
+    await membership.save();
+    
     return membership;
   }
 }

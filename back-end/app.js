@@ -5,6 +5,8 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const db = require('./models');
 const optionalAuth = require('./middleware/optionalAuth');
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./swagger");
 
 
 const UserService = require('./services/UserService');
@@ -65,8 +67,9 @@ app.use('/cart', cartRouter);
 app.use('/order', orderRouter);
 app.use('/search', searchRouter);
 app.use('/category', categoryRouter);
+app.use('/doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-
+app.get("/doc.json", (req, res) => res.json(swaggerSpec));
 
 // 404 handler 
 app.use((req, res) => {
@@ -81,7 +84,6 @@ app.use((req, res) => {
 
 // Central error handler 
 app.use((err, req, res, next) => {
-  console.error(err);
   const status = err.httpStatus || 500;
 
   if (status >= 400 && status < 500) {

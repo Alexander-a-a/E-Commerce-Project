@@ -121,7 +121,7 @@ class CartService {
     });
 
     if (!existingProduct) {
-      const err = new Error("No product found");
+      const err = new Error("Product not found");
       err.httpStatus = 404;
       err.code = "APP_NOT_FOUND";
       throw err;
@@ -241,7 +241,7 @@ class CartService {
     });
 
     if (!existingCartItem) {
-      const err = new Error("Item not found");
+      const err = new Error("Item not found in cart");
       err.httpStatus = 404;
       err.code = "APP_NOT_FOUND";
       throw err;
@@ -278,7 +278,7 @@ class CartService {
     });
 
     if (!cart) {
-      return { cleared: false, reason: "No cart found for this user" };
+      return null;
     }
 
     await this.CartItems.destroy({

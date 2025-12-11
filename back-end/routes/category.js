@@ -5,6 +5,42 @@ const db = require("../models");
 const CategoryService = require("../services/CategoryService");
 const categoryService = new CategoryService(db);
 
+
+/**
+ * @swagger
+ * /category:
+ *   get:
+ *     summary: Get all categories
+ *     description: Returns all categories using the standard JSON response format.
+ *     tags: [Categories]
+ *     responses:
+ *       200:
+ *         description: Categories found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: Categories found
+ *                     categories:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         description: A category object
+ */
+
+
 // Get all categories
 router.get("/", async function (req, res, next) {
   try {
@@ -22,6 +58,49 @@ router.get("/", async function (req, res, next) {
     next(err);
   }
 });
+
+
+/**
+ * @swagger
+ * /category/{id}:
+ *   get:
+ *     summary: Get a category by ID
+ *     description: Returns a single category using the standard JSON response format.
+ *     tags: [Categories]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: Category ID
+ *     responses:
+ *       200:
+ *         description: Category found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: Category found
+ *                     category:
+ *                       type: object
+ *                       description: The category object with all its fields.
+ *       404:
+ *         description: Category not found
+ */
+
 
 // Get by category by id
 router.get("/:id", async function (req, res, next) {
@@ -41,6 +120,44 @@ router.get("/:id", async function (req, res, next) {
   }
 });
 
+
+/**
+ * @swagger
+ * /category:
+ *   post:
+ *     summary: Create a new category
+ *     description: Create a new category. Only Admin users can access this endpoint.
+ *     tags: [Categories]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - description
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 example: Phones
+ *               description:
+ *                 type: string
+ *                 example: All phone-related products
+ *     responses:
+ *       201:
+ *         description: Category created
+ *       400:
+ *         description: Validation error or missing fields
+ *       401:
+ *         description: Unauthorized - missing or invalid token
+ *       403:
+ *         description: Forbidden - only admins can create categories
+ */
+
+
 // Create new category
 router.post("/", isAdmin, async function (req, res, next) {
   try {
@@ -59,6 +176,49 @@ router.post("/", isAdmin, async function (req, res, next) {
   }
 });
 
+
+/**
+ * @swagger
+ * /category/{id}:
+ *   put:
+ *     summary: Update a category
+ *     description: Update a category by ID. Only Admin users can access this endpoint.
+ *     tags: [Categories]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: Category ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             description: Fields to update on the category
+ *             properties:
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Category updated
+ *       400:
+ *         description: Validation error or missing fields
+ *       401:
+ *         description: Unauthorized - missing or invalid token
+ *       403:
+ *         description: Forbidden - only admins can update categories
+ *       404:
+ *         description: Category not found
+ */
+
+
 // Update category
 router.put("/:id", isAdmin, async function (req, res, next) {
   try {
@@ -76,6 +236,35 @@ router.put("/:id", isAdmin, async function (req, res, next) {
     next(err);
   }
 });
+
+
+/**
+ * @swagger
+ * /category/{id}:
+ *   delete:
+ *     summary: Delete a category
+ *     description: Delete a category by ID. Only Admin users can access this endpoint.
+ *     tags: [Categories]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: Category ID
+ *     responses:
+ *       200:
+ *         description: Category deleted
+ *       401:
+ *         description: Unauthorized - missing or invalid token
+ *       403:
+ *         description: Forbidden - only admins can delete categories
+ *       404:
+ *         description: Category not found
+ */
+
 
 // Delete category
 router.delete("/:id", isAdmin, async function (req, res, next) {

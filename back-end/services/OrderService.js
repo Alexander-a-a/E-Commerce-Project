@@ -15,7 +15,7 @@ class OrderService {
     return crypto.randomBytes(4).toString("hex");
   }
 
-   async getUserOrders(userId) {
+  async getUserOrders(userId) {
     if (!userId) {
       const err = new Error("UserId is required");
       err.httpStatus = 400;
@@ -82,7 +82,7 @@ class OrderService {
     });
 
     if (!cart || !cart.CartItems || cart.CartItems.length === 0) {
-      const err = new Error("Cart is empty");
+      const err = new Error("Cannot checkout an empty cart");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
@@ -134,8 +134,12 @@ class OrderService {
     }
 
     const discountPercent = memberShip.discountPercent;
-    const discountAmount = totalBeforeDiscount * (discountPercent / 100);
-    const totalAfterDiscount = totalBeforeDiscount - discountAmount;
+
+    const discountRaw = totalBeforeDiscount * (discountPercent / 100);
+    const discountAmount = Number(discountRaw.toFixed(2));
+
+    const totalAfterRaw = totalBeforeDiscount - discountAmount;
+    const totalAfterDiscount = Number(totalAfterRaw.toFixed(2));
 
     const membershipAtPurchase = memberShip.level;
 
@@ -265,8 +269,6 @@ class OrderService {
       throw err;
     }
 
-    
-
     const order = await this.Order.findOne({
       where: { id: orderIdNorm },
       include: [
@@ -309,6 +311,7 @@ class OrderService {
         },
         {
           model: this.Users,
+          attributes: { exclude: ["password"] },
         },
       ],
       order: [["createdAt", "DESC"]],
@@ -350,7 +353,7 @@ class OrderService {
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
-    } 
+    }
 
     if (!payload) {
       const err = new Error("Payload is required");
@@ -372,13 +375,12 @@ class OrderService {
 
     const isAdmin = roleNameNorm === "Admin";
 
-    if (!isAdmin){
+    if (!isAdmin) {
       const err = new Error("Not allowed to change order status");
       err.httpStatus = 403;
       err.code = "APP_NOT_AUTHORIZED";
       throw err;
     }
-
 
     const order = await this.Order.findOne({
       where: { id: orderIdNorm },
@@ -395,7 +397,7 @@ class OrderService {
     });
 
     if (!order) {
-      const err = new Error("No order found");
+      const err = new Error("Order not found");
       err.httpStatus = 404;
       err.code = "APP_NOT_FOUND";
       throw err;
@@ -406,7 +408,6 @@ class OrderService {
     await order.save();
 
     return order;
-
   }
 }
 

@@ -204,7 +204,7 @@ class BrandService {
     });
 
     if (!existingBrand) {
-      const err = new Error("No brand found");
+      const err = new Error("Brand not found");
       err.httpStatus = 404;
       err.code = "APP_NOT_FOUND";
       throw err;

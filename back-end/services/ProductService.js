@@ -13,13 +13,13 @@ class ProductService {
       throw err;
     }
 
-    const { name, price, description, image, brandId, categoryId, quantity } =
+    const { name, price, description, imageUrl, brandId, categoryId, quantity } =
       payload;
 
     const nameNorm = (name || "").trim();
     const priceNorm = String(price ?? "").trim();
     const descriptionNorm = (description || "").trim();
-    const imageNorm = (image || "").trim();
+    const imageNorm = (imageUrl || "").trim();
     const brandIdNorm = Number(brandId);
     const categoryIdNorm = Number(categoryId);
 
@@ -191,7 +191,12 @@ class ProductService {
         { replacements }
       );
 
-      return rows;
+      const normalizeRows = rows.map((row) => ({
+        ...row,
+        isDeleted: !!row.isDeleted,
+      }));
+
+      return normalizeRows;
     } catch (err) {
       err.httpStatus = err.httpStatus || 500;
       err.code = err.code || "APP_INTERNAL";
@@ -199,7 +204,7 @@ class ProductService {
     }
   }
 
-  async getProductById(productId) {
+  async getProductById(productId, includeDeleted = false) {
     if (!productId) {
       const err = new Error("ProductId is required");
       err.httpStatus = 400;
@@ -216,10 +221,15 @@ class ProductService {
       throw err;
     }
 
+    const where = { id: productIdNorm };
+
+    if (!includeDeleted) {
+      where.isDeleted = false;
+    }
+
     const product = await this.Products.findOne({
-      where: {
-        id: productIdNorm,
-      },
+      where,
+      include: [{ model: this.Brand }, { model: this.Category }],
     });
 
     if (!product) {
@@ -229,7 +239,15 @@ class ProductService {
       throw err;
     }
 
-    return product;
+    const plain = product.get({ plain: true });
+
+    const { Brand, Category, ...rest } = plain;
+
+    return {
+      ...rest,
+      brand: Brand ? Brand.name : null,
+      category: Category ? Category.name : null,
+    };
   }
 
   async updateProduct(productId, payload) {
@@ -441,7 +459,6 @@ class ProductService {
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
-
 
     const sequelize = this.Products.sequelize;
 
