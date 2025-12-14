@@ -285,13 +285,13 @@ class ProductService {
       throw err;
     }
 
-    const { name, price, description, image, brandId, categoryId, quantity } =
+    const { name, price, description, imageUrl, image, brandId, categoryId, quantity } =
       payload;
 
     const nameNorm = (name || "").trim();
     const priceNorm = String(price ?? "").trim();
     const descriptionNorm = (description || "").trim();
-    const imageNorm = (image || "").trim();
+    const imageUrlNorm = (imageUrl || image || "").trim();
     const brandIdNorm = Number(brandId);
     const categoryIdNorm = Number(categoryId);
 
@@ -316,7 +316,7 @@ class ProductService {
       throw err;
     }
 
-    if (!imageNorm) {
+    if (!imageUrlNorm) {
       const err = new Error("Image is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
@@ -387,7 +387,7 @@ class ProductService {
       name: nameNorm,
       price: priceNumber,
       description: descriptionNorm,
-      imageUrl: imageNorm,
+      imageUrl: imageUrlNorm,
       brandId: brandIdNorm,
       categoryId: categoryIdNorm,
       quantity: quantityNumber,
