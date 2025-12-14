@@ -447,7 +447,7 @@ class ProductService {
       throw err;
     }
 
-    const { name, category, brand } = payload;
+    const { name, category, brand, includeDeleted} = payload;
 
     const nameNorm = (name || "").trim();
     const categoryNorm = (category || "").trim();
@@ -465,7 +465,9 @@ class ProductService {
     const whereClause = [];
     const replacements = {};
 
-    whereClause.push("p.isDeleted = 0");
+    if (!includeDeleted) {
+      whereClause.push("p.isDeleted = 0");
+    }
 
     if (nameNorm) {
       whereClause.push("p.name LIKE :name");

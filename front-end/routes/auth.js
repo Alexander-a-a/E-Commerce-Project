@@ -10,7 +10,7 @@ router.get('/login', function (req, res) {
         return res.redirect('/products');
     }
 
-    res.render('login', { error:null });
+    res.render('login', { error: null });
 });
 
 
@@ -26,15 +26,20 @@ router.post('/login', async function (req, res, next) {
         const body = apiResponse.data;
         const data = body.data || {};
         const token = data.token;
-        const user = data.user;
+        const user = {
+            id: data.id,
+            email: data.email,
+            username: data.username,
+            roleName: data.roleName
+        };
 
-        if (!token || !user ) {
+        if (!token || !user.id) {
             return res.render('login', {
                 error: 'Login failed: missing token or user data'
             });
         }
 
-        if (user.roleName !== 'Admin') {
+        if (user.roleName && user.roleName !== 'Admin') {
             return res.render('login', {
                 error: 'Not authorized: admin only'
             });
@@ -47,7 +52,7 @@ router.post('/login', async function (req, res, next) {
             maxAge : TWO_HOURS,
         });
 
-        res.cookie('username', user.name || user.email , {
+        res.cookie('username', user.userName || user.email , {
             maxAge: TWO_HOURS,
         });
 

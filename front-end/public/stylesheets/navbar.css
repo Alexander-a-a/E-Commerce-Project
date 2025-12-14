@@ -1,0 +1,21 @@
+#navbar {
+    height: 56px;
+    background: rgba(15, 23, 42, 0.75) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+#navbar .navbar-brand {
+    color: rgba(255,255,255,0.95) !important;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+#navbar .nav-link {
+    color: rgba(255,255,255,0.75) !important;
+}
+
+#navbar .nav-link:hover,
+#navbar .nav-link:focus {
+    color: rgba(255,255,255,0.95) !important;
+}

@@ -1,5 +1,6 @@
 var express = require("express");
 var router = express.Router();
+const jwt = require("jsonwebtoken");
 const db = require("../models");
 const ProductService = require("../services/ProductService");
 const productService = new ProductService(db);
@@ -12,8 +13,17 @@ const productService = new ProductService(db);
  *     summary: Search for products
  *     description: |
  *       Search for products by partial name, exact category name, or exact brand name.
- *       Uses a raw SQL query on the back-end.
+ *       If an Authorization header with an Admin JWT is provided, the search will also include soft-deleted products.
  *     tags: [Search]
+ *     parameters:
+ *       - in: header
+ *         name: Authorization
+ *         required: false
+ *         description: >
+ *           Optional Bearer token. If a valid Admin token is provided, the search will also include deleted products.
+ *         schema:
+ *           type: string
+ *           example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
  *     requestBody:
  *       required: true
  *       content:
@@ -52,6 +62,7 @@ const productService = new ProductService(db);
  *                   properties:
  *                     result:
  *                       type: string
+ *                       description: Result message like "Products found", "Products found (including deleted)" or "No products matched your search"
  *                       example: Products found
  *                     products:
  *                       type: object
@@ -74,14 +85,43 @@ const productService = new ProductService(db);
 
 router.post("/", async function(req, res, next) {
   try {
-    const products = await productService.search(req.body);
+    let includeDeleted = false;
+    let payload = null;
+    
+
+    const authHeader = req.headers.authorization || "";
+
+
+    let token = null;
+    if (authHeader.startsWith("Bearer ")) {
+      token = authHeader.slice(7);
+    }
+
+    if (token) {
+      try {
+        payload = jwt.verify(token, process.env.JWT_SECRET);
+        console.log("SEARCH token payload:", payload);
+
+        if (payload && payload.roleName === "Admin") {
+          includeDeleted = true;
+        }
+
+        } catch (e) {
+
+        }
+      }
+    const searchPayload = { ...req.body, includeDeleted}
+
+    const products = await productService.search(searchPayload);
 
     if (!products || products.total === 0) {
       return res.status(200).json({
         status: "success",
         statuscode: 200,
         data: {
-          result: "No products matched your search",
+          result: includeDeleted
+            ? "No products (including deleted) matched your search"
+            : "No products matched your search",
           products: products
         }
       });
@@ -91,7 +131,9 @@ router.post("/", async function(req, res, next) {
       status: "success",
       statuscode: 200,
       data: {
-        result: "Products found",
+        result: includeDeleted
+          ? "Products found (including deleted)"
+          : "Products found",
         products: products,
       },
     });
