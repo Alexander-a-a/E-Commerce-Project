@@ -1,3 +1,4 @@
+const { Op } = require("sequelize");
 class ProductService {
   constructor(db) {
     this.Products = db.Products;
@@ -27,6 +28,17 @@ class ProductService {
       const err = new Error("Name is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const existingProduct = await this.Products.findOne({
+      where: { name: nameNorm, isDeleted: false }
+    });
+
+    if (existingProduct) {
+      const err = new Error("Name already in use");
+      err.httpStatus = 409;
+      err.code = "APP_CONFLICT";
       throw err;
     }
 
@@ -299,6 +311,21 @@ class ProductService {
       const err = new Error("Name is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const existingNameProduct = await this.Products.findOne({
+      where: {
+        name: nameNorm,
+        isDeleted: false,
+        id: { [Op.ne]: productIdNorm }
+      }
+    });
+
+    if (existingNameProduct) {
+      const err = new Error("Name already in use");
+      err.httpStatus = 409;
+      err.code = "APP_CONFLICT";
       throw err;
     }
 

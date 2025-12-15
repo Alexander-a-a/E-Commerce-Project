@@ -52,7 +52,7 @@ router.post('/login', async function (req, res, next) {
             maxAge : TWO_HOURS,
         });
 
-        res.cookie('username', user.userName || user.email , {
+        res.cookie('username', user.username || user.email , {
             maxAge: TWO_HOURS,
         });
 

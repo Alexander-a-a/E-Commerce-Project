@@ -13,7 +13,7 @@ var productsRouter = require('./routes/products');
 var brandsRouter = require('./routes/brands');
 var membershipRouter = require('./routes/membership');
 var orderRouter = require('./routes/order');
-var categoryRouter = require('./routes/category');
+var categoryRouter = require('./routes/categories');
 
 var app = express();
 
@@ -31,7 +31,7 @@ app.locals.API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:3000';
 
 app.use(function (req, res, next) {
   res.locals.isAuthenticated = !!req.cookies.token;
-  res.locals.userName = req.cookies.userName || null;
+  res.locals.userName = req.cookies.username || null;
   next();
 });
 
@@ -42,7 +42,7 @@ app.use('/products', productsRouter);
 app.use('/brands',brandsRouter);
 app.use('/order', orderRouter);
 app.use('/membership', membershipRouter);
-app.use('/category', categoryRouter);
+app.use('/categories', categoryRouter);
 
 // 404 handler: forward to error handler
 app.use((req, res, next) => {

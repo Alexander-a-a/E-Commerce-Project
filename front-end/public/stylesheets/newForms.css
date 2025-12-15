@@ -1,0 +1,58 @@
+body {
+  padding-top: 70px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+
+  background: radial-gradient(circle at 20% 10%, rgba(59,130,246,0.22), transparent 45%),
+    linear-gradient(135deg, #0f172a 0%, #1f2937 55%, #0b1220 100%);
+}
+
+/* the card container */
+.new-card {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+}
+
+.new-card .card-body {
+  padding: 28px;
+}
+
+/* title */
+.new-card .h4 {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  margin-bottom: 18px !important;
+}
+
+/* labels (visible + consistent) */
+.new-card .form-label {
+  color: rgba(15,23,42,0.85) !important;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+/* inputs */
+.new-card .form-control,
+.new-card .form-select {
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.new-card .form-control:focus,
+.new-card .form-select:focus {
+  border-color: rgba(59, 130, 246, 0.22);
+  box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.18);
+}
+
+/* primary button */
+.new-card .btn.btn-primary {
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 700;
+}

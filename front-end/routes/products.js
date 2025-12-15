@@ -4,6 +4,7 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
+// Get all products
 router.get("/", async function (req, res, next) {
   const cookieToken = req.cookies.token;
 
@@ -41,9 +42,18 @@ router.get("/new", function (req, res) {
 
   res.render("products-new", {
     error: null,
+    nameError: null,
+    name: "",
+    price: "",
+    description: "",
+    imageUrl: "",
+    quantity: "",
+    brandId: "",
+    categoryId: "",
   });
 });
 
+// Search product, category or brand
 router.post("/search", async function (req, res, next) {
   const cookieToken = req.cookies.token;
 
@@ -100,6 +110,7 @@ router.post("/search", async function (req, res, next) {
   }
 });
 
+// Post create new product
 router.post("/new", async function (req, res, next) {
   const cookieToken = req.cookies.token;
 
@@ -131,14 +142,20 @@ router.post("/new", async function (req, res, next) {
 
     return res.redirect("/products");
   } catch (err) {
-    let errorMessage = "Failed to create product";
+    const apiMsg =
+      err.response?.data?.data?.result ||
+      err.response?.data?.message ||
+      err.message ||
+      "Failed to create product";
 
-    if (err.response && err.response.data && err.response.data.data) {
-      errorMessage = err.response.data.data.result || errorMessage;
-    }
+    const status = err.response?.status;
+
+    const isDuplicate =
+      status === 409 ||
+      /already exists|exists|duplicate|in use|already in use/i.test(apiMsg);
 
     return res.status(400).render("products-new", {
-      error: errorMessage,
+      error: apiMsg,
       name,
       price,
       description,
@@ -146,10 +163,12 @@ router.post("/new", async function (req, res, next) {
       quantity,
       brandId,
       categoryId,
+      nameError: isDuplicate ? apiMsg : null,
     });
   }
 });
 
+// Get product edit
 router.get("/:id/edit", async function (req, res, next) {
   const cookieToken = req.cookies.token;
 
@@ -189,6 +208,7 @@ router.get("/:id/edit", async function (req, res, next) {
   }
 });
 
+// Post update the product
 router.post("/:id/edit", async function (req, res, next) {
   const cookieToken = req.cookies.token;
 
@@ -243,6 +263,7 @@ router.post("/:id/edit", async function (req, res, next) {
   }
 });
 
+// Post delete product (soft delete)
 router.post("/:id/delete", async function (req, res, next) {
   const cookieToken = req.cookies.token;
 
@@ -263,8 +284,15 @@ router.post("/:id/delete", async function (req, res, next) {
   } catch (err) {
     console.error("Admin delete error:", err.response?.data || err.message);
 
-    return res.status(500).render("error", {
+    let details = "";
+
+    if (err.response && err.response.data && err.response.data.data) {
+      details = err.response.data.data.result || "";
+    }
+
+    return res.status(400).render("error", {
       message: "Failed to delete product",
+      details,
       error: {},
     });
   }
