@@ -106,7 +106,16 @@ router.get("/:id/edit", async function (req, res, next) {
       order,
     });
   } catch (err) {
-   next(err);
+       const apiMsg =
+      err.response?.data?.data?.result ||
+      err.response?.data?.message ||
+      err.message ||
+      "Failed to load order";
+
+      return res.status(400).render("error", {
+        message: apiMsg,
+        error: {}
+      })
   }
 });
 
