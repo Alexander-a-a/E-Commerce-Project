@@ -12,7 +12,7 @@ var authRouter = require('./routes/auth');
 var productsRouter = require('./routes/products');
 var brandsRouter = require('./routes/brands');
 var membershipRouter = require('./routes/membership');
-var orderRouter = require('./routes/order');
+var orderRouter = require('./routes/orders');
 var categoryRouter = require('./routes/categories');
 
 var app = express();
@@ -40,7 +40,7 @@ app.use('/users', usersRouter);
 app.use('/auth', authRouter);
 app.use('/products', productsRouter);
 app.use('/brands',brandsRouter);
-app.use('/order', orderRouter);
+app.use('/orders', orderRouter);
 app.use('/membership', membershipRouter);
 app.use('/categories', categoryRouter);
 

@@ -1,0 +1,136 @@
+body {
+    background: radial-gradient(circle at 20% 10%, rgba(59,130,246,0.25), transparent 40%),
+    linear-gradient(135deg, #0f172a 0%, #1f2937 55%, #0b1220 100%);
+    font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
+}
+
+.table-responsive{
+  overflow-x: auto; 
+  overflow-y: hidden; 
+}
+
+.table-responsive {
+    border-radius: 16px;
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(2, 6, 23, 0.35);
+}
+
+.orders-table {
+    margin: 0;
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.orders-table thead th {
+    position: static;
+    background: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.orders-table tbody td {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border-color: rgba(255, 255, 255, 0.08);
+    vertical-align: middle;
+}
+
+.orders-table tbody td,
+.orders-table thead th {
+    color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.orders-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.orders-table a {
+    color: rgba(96, 165, 250, 0.95);
+    text-decoration: none;
+}
+
+.orders-table a:hover {
+    text-decoration: underline;
+}
+
+.orders-table .btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.orders-table .btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.orders-table button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.orders-table button:disabled:hover {
+  background: transparent !important;
+}
+
+.orders-table .btn-outline-danger:disabled {
+  border-color: rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.45);
+}
+
+.orders-table a.btn {
+    color: inherit !important;
+    text-decoration: none;
+}
+
+.orders-table a.btn:hover {
+    text-decoration: none;
+}
+
+.orders-table a.btn.btn-outline-danger {
+    color: #dc3545;
+}
+
+.orders-table a.btn.btn-outline-danger:hover {
+    color: #fff;
+}
+
+.truncate {
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.page-card {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-card h2 {
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+
+.page-card .btn {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 14px;
+    line-height: 1;
+}
+
+.page-card .form-control,
+.page-card .btn.btn-warning {
+    height: 38px;
+}
+
+.page-card h2 {
+    font-size: 28px;
+    font-weight: 700;
+}

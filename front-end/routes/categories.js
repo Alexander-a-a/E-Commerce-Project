@@ -4,7 +4,7 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
-// Get list all categories
+// Get all categories
 router.get('/', async function(req, res, next) {
     const cookieToken = req.cookies.token;
 

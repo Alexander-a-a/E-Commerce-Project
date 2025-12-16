@@ -274,11 +274,11 @@ class OrderService {
       include: [
         {
           model: this.OrderItems,
-          include: [
-            {
-              model: this.Products,
-            },
-          ],
+          include: [{ model: this.Products }],
+        },
+        {
+          model: this.Users,
+          attributes: { exclude: ["password"] },
         },
       ],
     });
@@ -314,7 +314,7 @@ class OrderService {
           attributes: { exclude: ["password"] },
         },
       ],
-      order: [["createdAt", "DESC"]],
+      order: [["createdAt", "ASC"]],
     });
 
     return orders;
