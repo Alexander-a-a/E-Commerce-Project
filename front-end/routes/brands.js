@@ -4,6 +4,17 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
+function handleAuthFail(res, err) {
+  const status = err.response?.status;
+  if (status === 401 || status === 403) {
+    res.clearCookie("token");
+    res.clearCookie("username");
+    res.redirect("/auth/login");
+    return true;
+  }
+  return false;
+}
+
 // Get all brands
 router.get('/', async function(req, res, next) {
     const cookieToken = req.cookies.token;
@@ -28,6 +39,8 @@ router.get('/', async function(req, res, next) {
         error: null
       });
     } catch (err) {
+       if (handleAuthFail(res, err)) return;
+
       console.error("Admin brands list error", err.response?.data || err.message);
       next(err);
     }
@@ -75,6 +88,8 @@ router.post("/new", async function (req, res, next) {
 
     return res.redirect("/brands");
   } catch (err) {
+     if (handleAuthFail(res, err)) return;
+
     const apiMsg = err.response?.data?.data?.result || err.response?.data?.message || err.message || "Failed to create brand"
 
     const status = err.response?.status;
@@ -126,6 +141,15 @@ router.get("/:id/edit", async function (req, res, next) {
       brand,
     });
   } catch (err) {
+     if (handleAuthFail(res, err)) return;
+
+
+     if (err.response?.status === 404) {
+      return res.status(404).render("error", {
+        message: "Brand not found",
+        error: {}
+      });
+    }
     next(err);
   }
 });
@@ -158,6 +182,8 @@ router.post("/:id/edit", async function (req, res, next) {
 
     return res.redirect("/brands");
   } catch (err) {
+     if (handleAuthFail(res, err)) return;
+
      const apiMsg =
     err.response?.data?.data?.result ||
     err.response?.data?.message ||
@@ -190,6 +216,8 @@ router.post("/:id/delete", async function (req, res, next) {
 
     return res.redirect("/brands");
   } catch (err) {
+     if (handleAuthFail(res, err)) return;
+
     console.error("Admin delete error:", err.response?.data || err.message);
 
     let details = "";

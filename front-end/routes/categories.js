@@ -4,6 +4,18 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
+function handleAuthFail(res, err) {
+  const status = err.response?.status;
+  if (status === 401 || status === 403) {
+    res.clearCookie("token");
+    res.clearCookie("username");
+    res.redirect("/auth/login");
+    return true;
+  }
+  return false;
+}
+
+
 // Get all categories
 router.get('/', async function(req, res, next) {
     const cookieToken = req.cookies.token;
@@ -28,6 +40,8 @@ router.get('/', async function(req, res, next) {
         error: null
       });
     } catch (err) {
+      if (handleAuthFail(res, err)) return;
+
       console.error("Admin categories list error", err.response?.data || err.message);
       next(err);
     }
@@ -75,6 +89,8 @@ router.post("/new", async function (req, res, next) {
 
     return res.redirect("/categories");
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
     let errorMessage = "Failed to create category";
 
     if (err.response && err.response.data && err.response.data.data) {
@@ -126,6 +142,14 @@ router.get("/:id/edit", async function (req, res, next) {
       category,
     });
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
+    if (err.response?.status === 404) {
+      return res.status(404).render("error", {
+        message: "Category not found",
+        error: {}
+      });
+    }
     next(err);
   }
 });
@@ -158,6 +182,8 @@ router.post("/:id/edit", async function (req, res, next) {
 
     return res.redirect("/categories");
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
     let errorMessage = "Failed to update category";
 
     if (err.response && err.response.data && err.response.data.data) {
@@ -194,6 +220,8 @@ router.post("/:id/delete", async function (req, res, next) {
 
     return res.redirect("/categories");
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
     console.error("Admin delete error:", err.response?.data || err.message);
 
     let details = "";

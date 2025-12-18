@@ -6,14 +6,12 @@ const AuthService = require("../services/AuthService");
 const userService = new UserService(db);
 const authService = new AuthService(db, userService);
 
-
 /**
  * @swagger
  * tags:
  *   name: Auth
  *   description: Authentication and registration
  */
-
 
 /**
  * @swagger
@@ -84,29 +82,34 @@ const authService = new AuthService(db, userService);
  *         description: Invalid credentials
  */
 
-
 router.post("/login", async function (req, res, next) {
   try {
-    const { user, token, tokenType, expiresIn } = await authService.login(req.body);
+    console.log("MODELS:", Object.keys(db));
+    const { user, token, tokenType, expiresIn } = await authService.login(
+      req.body
+    );
+
+    const role = await db.Roles.findByPk(user.roleId);
+    const roleName = role?.name || null;
 
     return res.status(200).json({
-      status: 'success',
+      status: "success",
       statuscode: 200,
       data: {
-        result: 'You are logged in',
+        result: "You are logged in",
         id: user.id,
         email: user.email,
         username: user.username,
+        roleName,
         token,
         tokenType,
-        expiresIn
-      }
+        expiresIn,
+      },
     });
   } catch (err) {
     next(err);
   }
 });
-
 
 /**
  * @swagger
@@ -192,18 +195,20 @@ router.post("/login", async function (req, res, next) {
 
 router.post("/register", async function (req, res, next) {
   try {
-    const { user, token, tokenType, expiresIn } = await authService.signup(req.body);
+    const { user, token, tokenType, expiresIn } = await authService.signup(
+      req.body
+    );
 
     return res.status(201).json({
-      status: 'success',
+      status: "success",
       statuscode: 201,
       data: {
-        result: 'Signed up',
+        result: "Signed up",
         user,
         token,
         tokenType,
-        expiresIn
-      }
+        expiresIn,
+      },
     });
   } catch (err) {
     next(err);

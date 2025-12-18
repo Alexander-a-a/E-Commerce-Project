@@ -1,0 +1,19 @@
+body {
+    background: radial-gradient(circle at 20% 10%, rgba(59,130,246,0.25), transparent 40%),
+    linear-gradient(135deg, #0f172a 0%, #1f2937 55%, #0b1220 100%);
+    font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
+}
+
+.card.shadow-sm {
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.35);
+}
+
+.readonly-field{
+  pointer-events: none;   /* can't click/focus */
+  user-select: none;      /* can't highlight */
+  opacity: 0.85;          /* optional: subtle "locked" look */
+  background-color: rgba(0,0,0,0.03); /* optional */
+}

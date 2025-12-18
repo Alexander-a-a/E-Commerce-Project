@@ -4,6 +4,17 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
+function handleAuthFail(res, err) {
+  const status = err.response?.status;
+  if (status === 401 || status === 403) {
+    res.clearCookie("token");
+    res.clearCookie("username");
+    res.redirect("/auth/login");
+    return true;
+  }
+  return false;
+}
+
 // Get all Memberships
 router.get("/", async function (req, res, next) {
   const cookieToken = req.cookies.token;
@@ -26,6 +37,7 @@ router.get("/", async function (req, res, next) {
       error: null,
     });
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
     console.error("Admin memberships list error", err.response?.data || err.message);
     next(err);
   }
@@ -65,6 +77,8 @@ router.get("/:id", async function (req, res, next) {
       membership,
     });
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
        const apiMsg =
       err.response?.data?.data?.result ||
       err.response?.data?.message ||
@@ -112,6 +126,8 @@ router.get("/:id/edit", async function (req, res, next) {
       membership,
     });
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
        const apiMsg =
       err.response?.data?.data?.result ||
       err.response?.data?.message ||
@@ -151,6 +167,8 @@ router.post("/:id/edit", async function (req, res, next) {
 
     return res.redirect(`/membership/${membershipId}`);
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
     const apiMsg =
       err.response?.data?.data?.result ||
       err.response?.data?.message ||

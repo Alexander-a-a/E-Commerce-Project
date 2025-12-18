@@ -4,6 +4,16 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
+function handleAuthFail(res, err) {
+  const status = err.response?.status;
+  if (status === 401 || status === 403) {
+    res.clearCookie("token");
+    res.clearCookie("username");
+    res.redirect("/auth/login");
+    return true;
+  }
+}
+
 // Get all products
 router.get("/", async function (req, res, next) {
   const cookieToken = req.cookies.token;
@@ -29,6 +39,7 @@ router.get("/", async function (req, res, next) {
       searchType: "name",
     });
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
     next(err);
   }
 });
@@ -99,6 +110,7 @@ router.post("/search", async function (req, res, next) {
 
     res.render("products", { products, search, searchType });
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
     console.error("Admin search error", err.response?.data || err.message);
 
     res.render("products", {
@@ -142,6 +154,8 @@ router.post("/new", async function (req, res, next) {
 
     return res.redirect("/products");
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
     const apiMsg =
       err.response?.data?.data?.result ||
       err.response?.data?.message ||
@@ -204,6 +218,14 @@ router.get("/:id/edit", async function (req, res, next) {
       product,
     });
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
+    if (err.response?.status === 404) {
+      return res.status(404).render("error", {
+        message: "Product not found",
+        error: {},
+      });
+    }
     next(err);
   }
 });
@@ -241,6 +263,8 @@ router.post("/:id/edit", async function (req, res, next) {
 
     return res.redirect("/products");
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
     let errorMessage = "Failed to update product";
 
     if (err.response && err.response.data && err.response.data.data) {
@@ -282,6 +306,8 @@ router.post("/:id/delete", async function (req, res, next) {
 
     return res.redirect("/products");
   } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
     console.error("Admin delete error:", err.response?.data || err.message);
 
     let details = "";
