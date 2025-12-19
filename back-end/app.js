@@ -18,7 +18,7 @@ const userService = new UserService(db, roleService);
 const authService = new AuthService(db, userService);
 
 
-var indexRouter = require('./routes/index');
+
 var usersRouter = require('./routes/users');
 var initRouter = require('./routes/init');
 var authRouter = require('./routes/auth');
@@ -56,7 +56,6 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/init', initRouter);
 app.use('/auth', authRouter);

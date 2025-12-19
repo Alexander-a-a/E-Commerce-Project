@@ -67,6 +67,10 @@ const authService = new AuthService(db, userService);
  *                     username:
  *                       type: string
  *                       example: user123
+ *                     roleName:
+ *                       type: string
+ *                       description: Name of the user role
+ *                       example: Admin
  *                     token:
  *                       type: string
  *                       example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
@@ -84,7 +88,6 @@ const authService = new AuthService(db, userService);
 
 router.post("/login", async function (req, res, next) {
   try {
-    console.log("MODELS:", Object.keys(db));
     const { user, token, tokenType, expiresIn } = await authService.login(
       req.body
     );

@@ -6,6 +6,12 @@ const BrandService = require("../services/BrandService");
 
 const brandService = new BrandService(db);
 
+/**
+ * @swagger
+ * tags:
+ *   name: Brands
+ *   description: CRUD operations for product brands
+ */
 
 /**
  * @swagger
@@ -36,9 +42,27 @@ const brandService = new BrandService(db);
  *                       example: Brands found
  *                     brands:
  *                       type: array
+ *                       description: List of brand records
  *                       items:
  *                         type: object
- *                         description: A brand object
+ *                         properties:
+ *                           id:
+ *                             type: integer
+ *                             example: 4
+ *                           name:
+ *                             type: string
+ *                             example: MXQ
+ *                           description:
+ *                             type: string
+ *                             example: Imported from Noroff API
+ *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *                             example: 2025-12-07T22:58:36.000Z
+ *                           updatedAt:
+ *                             type: string
+ *                             format: date-time
+ *                             example: 2025-12-07T22:58:36.000Z
  */
 
 
@@ -97,7 +121,24 @@ router.get("/", async function (req, res, next) {
  *                       example: Brand found
  *                     brand:
  *                       type: object
- *                       description: The brand object with all its fields.
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 4
+ *                         name:
+ *                           type: string
+ *                           example: MXQ
+ *                         description:
+ *                           type: string
+ *                           example: Imported from Noroff API
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                           example: 2025-12-07T22:58:36.000Z
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
+ *                           example: 2025-12-07T22:58:36.000Z
  *       404:
  *         description: Brand not found
  */
@@ -150,6 +191,41 @@ router.get("/:id", async function (req, res, next) {
  *     responses:
  *       201:
  *         description: Brand created
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 201
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: Brand created
+ *                     brand:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 7
+ *                         name:
+ *                           type: string
+ *                           example: TEST_BRAND
+ *                         description:
+ *                           type: string
+ *                           example: A TEST BRAND
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Validation error or missing fields
  *       401:
@@ -204,11 +280,48 @@ router.post("/", isAdmin, async function (req, res, next) {
  *             properties:
  *               name:
  *                 type: string
+ *                 example: Updated Brand Name
  *               description:
  *                 type: string
+ *                 example: Updated brand description
  *     responses:
  *       200:
  *         description: Brand updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: Brand updated
+ *                     brand:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 7
+ *                         name:
+ *                           type: string
+ *                           example: TEST_BRAND2
+ *                         description:
+ *                           type: string
+ *                           example: A UPDATED TEST BRAND
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Validation error or missing fields
  *       401:
@@ -218,7 +331,6 @@ router.post("/", isAdmin, async function (req, res, next) {
  *       404:
  *         description: Brand not found
  */
-
 
 // Update brand
 router.put("/:id", isAdmin, async function (req, res, next) {
@@ -258,6 +370,26 @@ router.put("/:id", isAdmin, async function (req, res, next) {
  *     responses:
  *       200:
  *         description: Brand deleted
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: Brand deleted
+ *                     brand:
+ *                       type: object
+ *                       description: Information about the deleted brand (implementation specific)
  *       401:
  *         description: Unauthorized - missing or invalid token
  *       403:

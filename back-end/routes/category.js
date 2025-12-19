@@ -5,6 +5,12 @@ const db = require("../models");
 const CategoryService = require("../services/CategoryService");
 const categoryService = new CategoryService(db);
 
+/**
+ * @swagger
+ * tags:
+ *   name: Categories
+ *   description: Category management
+ */
 
 /**
  * @swagger
@@ -35,9 +41,27 @@ const categoryService = new CategoryService(db);
  *                       example: Categories found
  *                     categories:
  *                       type: array
+ *                       description: List of category records
  *                       items:
  *                         type: object
- *                         description: A category object
+ *                         properties:
+ *                           id:
+ *                             type: integer
+ *                             example: 2
+ *                           name:
+ *                             type: string
+ *                             example: TVs
+ *                           description:
+ *                             type: string
+ *                             example: Imported from Noroff API
+ *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *                             example: 2025-12-07T22:58:36.000Z
+ *                           updatedAt:
+ *                             type: string
+ *                             format: date-time
+ *                             example: 2025-12-07T22:58:36.000Z
  */
 
 
@@ -96,7 +120,24 @@ router.get("/", async function (req, res, next) {
  *                       example: Category found
  *                     category:
  *                       type: object
- *                       description: The category object with all its fields.
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 2
+ *                         name:
+ *                           type: string
+ *                           example: TVs
+ *                         description:
+ *                           type: string
+ *                           example: Imported from Noroff API
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                           example: 2025-12-07T22:58:36.000Z
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
+ *                           example: 2025-12-07T22:58:36.000Z
  *       404:
  *         description: Category not found
  */
@@ -149,6 +190,41 @@ router.get("/:id", async function (req, res, next) {
  *     responses:
  *       201:
  *         description: Category created
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 201
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: Category created
+ *                     category:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 11
+ *                         name:
+ *                           type: string
+ *                           example: TEST_CATEGORY
+ *                         description:
+ *                           type: string
+ *                           example: A TEST CATEGORY
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Validation error or missing fields
  *       401:
@@ -203,11 +279,48 @@ router.post("/", isAdmin, async function (req, res, next) {
  *             properties:
  *               name:
  *                 type: string
+ *                 example: TEST_CATEGORY2
  *               description:
  *                 type: string
+ *                 example: A UPDATED TEST CATEGORY
  *     responses:
  *       200:
  *         description: Category updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: Category updated
+ *                     category:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 11
+ *                         name:
+ *                           type: string
+ *                           example: TEST_CATEGORY2
+ *                         description:
+ *                           type: string
+ *                           example: A UPDATED TEST CATEGORY
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Validation error or missing fields
  *       401:
@@ -217,6 +330,7 @@ router.post("/", isAdmin, async function (req, res, next) {
  *       404:
  *         description: Category not found
  */
+
 
 
 // Update category
@@ -257,6 +371,26 @@ router.put("/:id", isAdmin, async function (req, res, next) {
  *     responses:
  *       200:
  *         description: Category deleted
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: Category deleted
+ *                     category:
+ *                       type: object
+ *                       description: Information about the deleted category (implementation specific)
  *       401:
  *         description: Unauthorized - missing or invalid token
  *       403:

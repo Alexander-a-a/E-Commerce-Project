@@ -9,6 +9,12 @@ const OrderService = require("../services/OrderService");
 const cartService = new CartService(db);
 const orderService = new OrderService(db, cartService);
 
+/**
+ * @swagger
+ * tags:
+ *   name: Cart
+ *   description: Shopping cart operations for logged-in users
+ */
 
 /**
  * @swagger
