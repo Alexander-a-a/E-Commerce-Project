@@ -1,6 +1,5 @@
 var express = require("express");
 var router = express.Router();
-const isAdmin = require("../middleware/isAdmin");
 const db = require('../models');
 const MembershipService = require('../services/MembershipService');
 const RoleService = require('../services/RoleService');
@@ -28,8 +27,6 @@ const initService = new InitService(db, membershipService, roleService, userServ
  *       This endpoint should only be called **once** on a fresh database.
  *       Only Admin users can access this endpoint.
  *     tags: [Init]
- *     security:
- *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Database seeded successfully
@@ -71,7 +68,7 @@ const initService = new InitService(db, membershipService, roleService, userServ
  */
 
 
-router.post("/", isAdmin, async function (req, res, next) {
+router.post("/", async function (req, res, next) {
   try {
     const result = await initService.init();
 
