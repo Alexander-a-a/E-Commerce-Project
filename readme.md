@@ -464,6 +464,8 @@ Note:
     - The API server does not need to be started separately when running tests.
     - The test is written to be <strong>id-agnostic</strong>. It uses the IDs returned from the create endpoints instead of hard-coding the IDs.
     - The test expects the database to be free of existing `TEST_CATEGORY2` / `TEST_BRAND2` records. Re-running the test without cleaning up previous test data may fail due to unique name constraints. If you manually clean up the test data, note that brands/categories cannot be deleted while products reference them.
+    
+    - The integration tests are designed to run against a fresh database state; results may differ on a reused database due to existing records and unique constraints.
 
 
 
