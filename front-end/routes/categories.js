@@ -1,8 +1,22 @@
-var express = require('express');
+var express = require("express");
 var router = express.Router();
 var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
+
+function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d
+    .toLocaleString("en-GB", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+    .replace(",", "");
+}
 
 function handleAuthFail(res, err) {
   const status = err.response?.status;
@@ -15,36 +29,42 @@ function handleAuthFail(res, err) {
   return false;
 }
 
-
 // Get all categories
-router.get('/', async function(req, res, next) {
-    const cookieToken = req.cookies.token;
+router.get("/", async function (req, res, next) {
+  const cookieToken = req.cookies.token;
 
   if (!cookieToken) {
     return res.redirect("/auth/login");
   }
 
-    try {
-      const apiResponse = await axios.get(`${API_BASE_URL}/category`, {
-        headers: {
-          Authorization: `Bearer ${cookieToken}`,
-        },
-      });
-  
-      const body = apiResponse.data;
-      const data = body.data || {};
-      const categories = data.categories || [];
-  
-      res.render("categories", {
-        categories,
-        error: null
-      });
-    } catch (err) {
-      if (handleAuthFail(res, err)) return;
+  try {
+    const apiResponse = await axios.get(`${API_BASE_URL}/category`, {
+      headers: {
+        Authorization: `Bearer ${cookieToken}`,
+      },
+    });
 
-      console.error("Admin categories list error", err.response?.data || err.message);
-      next(err);
-    }
+    const body = apiResponse.data;
+    const data = body.data || {};
+    const categories = (data.categories || []).map((c) => ({
+      ...c,
+      createdAtFormatted: formatDate(c.createdAt),
+      updatedAtFormatted: formatDate(c.updatedAt),
+    }));
+
+    res.render("categories", {
+      categories,
+      error: null,
+    });
+  } catch (err) {
+    if (handleAuthFail(res, err)) return;
+
+    console.error(
+      "Admin categories list error",
+      err.response?.data || err.message
+    );
+    next(err);
+  }
 });
 
 // Get new category - show create form
@@ -59,7 +79,7 @@ router.get("/new", function (req, res) {
     error: null,
     name: "",
     description: "",
-    nameError: null
+    nameError: null,
   });
 });
 
@@ -78,7 +98,7 @@ router.post("/new", async function (req, res, next) {
       `${API_BASE_URL}/category`,
       {
         name,
-        description
+        description,
       },
       {
         headers: {
@@ -101,7 +121,7 @@ router.post("/new", async function (req, res, next) {
       error: errorMessage,
       name,
       description,
-      nameError: null
+      nameError: null,
     });
   }
 });
@@ -147,7 +167,7 @@ router.get("/:id/edit", async function (req, res, next) {
     if (err.response?.status === 404) {
       return res.status(404).render("error", {
         message: "Category not found",
-        error: {}
+        error: {},
       });
     }
     next(err);
@@ -163,8 +183,7 @@ router.post("/:id/edit", async function (req, res, next) {
   }
 
   const categoryId = req.params.id;
-  const { name, description } =
-    req.body;
+  const { name, description } = req.body;
 
   try {
     await axios.put(
@@ -226,7 +245,6 @@ router.post("/:id/delete", async function (req, res, next) {
 
     let details = "";
 
-    
     if (err.response && err.response.data && err.response.data.data) {
       details = err.response.data.data.result || "";
     }

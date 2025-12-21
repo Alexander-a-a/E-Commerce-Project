@@ -95,10 +95,10 @@
                           <% } %>
                     </td>
                     <td>
-                      <%= p.createdAt %>
+                      <%= p.createdAtFormatted || p.createdAt %>
                     </td>
                     <td>
-                      <%= p.updatedAt %>
+                      <%= p.updatedAtFormatted || p.updatedAt %>
                     </td>
                     <td>
                       <%= p.brand || p.brandId %>

@@ -4,6 +4,20 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
+function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d
+    .toLocaleString("en-GB", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+    .replace(",", "");
+}
+
 function handleAuthFail(res, err) {
   const status = err.response?.status;
   if (status === 401 || status === 403) {
@@ -30,7 +44,12 @@ router.get("/", async function (req, res, next) {
       },
     });
 
-    const memberships = apiResponse.data?.data?.memberships || [];
+    const membershipsRaw = apiResponse.data?.data?.memberships || [];
+    const memberships = (membershipsRaw || []).map((m) => ({
+      ...m,
+      createdAtFormatted: formatDate(m.createdAt),
+      updatedAtFormatted: formatDate(m.updatedAt),
+    }));
 
     res.render("membership", {
       memberships,
@@ -38,7 +57,10 @@ router.get("/", async function (req, res, next) {
     });
   } catch (err) {
     if (handleAuthFail(res, err)) return;
-    console.error("Admin memberships list error", err.response?.data || err.message);
+    console.error(
+      "Admin memberships list error",
+      err.response?.data || err.message
+    );
     next(err);
   }
 });
@@ -64,6 +86,10 @@ router.get("/:id", async function (req, res, next) {
     );
 
     const membership = apiResponse.data?.data?.membership;
+    if (membership) {
+      membership.createdAtFormatted = formatDate(membership.createdAt);
+      membership.updatedAtFormatted = formatDate(membership.updatedAt);
+    }
 
     if (!membership) {
       return res.status(404).render("error", {
@@ -79,16 +105,16 @@ router.get("/:id", async function (req, res, next) {
   } catch (err) {
     if (handleAuthFail(res, err)) return;
 
-       const apiMsg =
+    const apiMsg =
       err.response?.data?.data?.result ||
       err.response?.data?.message ||
       err.message ||
       "Failed to load membership";
 
-      return res.status(400).render("error", {
-        message: apiMsg,
-        error: {}
-      });
+    return res.status(400).render("error", {
+      message: apiMsg,
+      error: {},
+    });
   }
 });
 
@@ -128,16 +154,16 @@ router.get("/:id/edit", async function (req, res, next) {
   } catch (err) {
     if (handleAuthFail(res, err)) return;
 
-       const apiMsg =
+    const apiMsg =
       err.response?.data?.data?.result ||
       err.response?.data?.message ||
       err.message ||
       "Failed to load membership";
 
-      return res.status(400).render("error", {
-        message: apiMsg,
-        error: {}
-      })
+    return res.status(400).render("error", {
+      message: apiMsg,
+      error: {},
+    });
   }
 });
 
@@ -177,7 +203,7 @@ router.post("/:id/edit", async function (req, res, next) {
 
     return res.status(400).render("membership-edit", {
       error: apiMsg,
-      membership: { id: membershipId, discountPercent }
+      membership: { id: membershipId, discountPercent },
     });
   }
 });

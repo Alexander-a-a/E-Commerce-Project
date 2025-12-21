@@ -39,10 +39,14 @@
                 <div class="v"><%= membership.discountPercent %>%</div>
 
                 <div class="k">Created</div>
-                <div class="v"><%= membership.createdAt %></div>
+                <div class="v">
+                  <%= membership.createdAtFormatted || membership.createdAt %>
+                </div>
 
                 <div class="k">Updated</div>
-                <div class="v"><%= membership.updatedAt %></div>
+                <div class="v">
+                  <%= membership.updatedAtFormatted || membership.updatedAt %>
+                </div>
             </div>
         </div>
 

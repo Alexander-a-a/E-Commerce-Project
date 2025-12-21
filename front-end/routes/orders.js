@@ -4,6 +4,20 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
+function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d
+    .toLocaleString("en-GB", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+    .replace(",", "");
+}
+
 function handleAuthFail(res, err) {
   const status = err.response?.status;
   if (status === 401 || status === 403) {
@@ -32,7 +46,11 @@ router.get("/", async function (req, res, next) {
 
     const body = apiResponse.data;
     const data = body.data || {};
-    const orders = data.orders || [];
+    const orders = (data.orders || []).map((o) => ({
+      ...o,
+      createdAtFormatted: formatDate(o.createdAt),
+      updatedAtFormatted: formatDate(o.updatedAt)
+    }))
 
     res.render("orders", {
       orders,
@@ -66,6 +84,10 @@ router.get("/:id", async function (req, res, next) {
     const body = apiResponse.data;
     const data = body.data || {};
     const order = data.order;
+    if (order) {
+      order.createdAtFormatted = formatDate(order.createdAt);
+      order.updatedAtFormatted = formatDate(order.updatedAt);
+    }
 
     if (!order) {
       return res.status(404).render("error", {

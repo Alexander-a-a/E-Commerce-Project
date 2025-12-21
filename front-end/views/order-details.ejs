@@ -70,12 +70,12 @@
 
                             <div class="k">Created</div>
                             <div class="v">
-                                <%= order.createdAt %>
+                                <%= order.createdAtFormatted || order.createdAt %>
                             </div>
 
                             <div class="k">Updated</div>
                             <div class="v">
-                                <%= order.updatedAt %>
+                                <%= order.updatedAtFormatted || order.updatedAt %>
                             </div>
                         </div>
                     </div>

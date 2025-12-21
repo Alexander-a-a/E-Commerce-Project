@@ -49,10 +49,10 @@
                       <%= b.description %>
                     </td>
                     <td>
-                      <%= b.createdAt %>
+                      <%= b.createdAtFormatted || b.createdAt %>
                     </td>
                     <td>
-                      <%= b.updatedAt %>
+                      <%= b.updatedAtFormatted || b.updatedAt %>
                     </td>
                     <td class="text-end">
                       <div class="d-inline-flex gap-2">

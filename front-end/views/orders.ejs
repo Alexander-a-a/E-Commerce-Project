@@ -66,10 +66,10 @@
                       $<%= o.totalAfterDiscount %>
                     </td>
                     <td>
-                      <%= o.createdAt %>
+                      <%= o.createdAtFormatted || o.createdAt %>
                     </td>
                     <td>
-                      <%= o.updatedAt %>
+                      <%= o.updatedAtFormatted || o.updatedAt %>
                     </td>
                     <td class="text-end">
                       <div class="d-inline-flex gap-2">

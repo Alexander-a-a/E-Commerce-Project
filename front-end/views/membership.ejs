@@ -46,10 +46,10 @@
                       <%= m.discountPercent %>%
                     </td>
                     <td>
-                      <%= m.createdAt %>
+                      <%= m.createdAtFormatted || m.createdAt %>
                     </td>
                     <td>
-                      <%= m.updatedAt %>
+                      <%= m.updatedAtFormatted || m.updatedAt %>
                     </td>
                     <td class="text-end">
                       <div class="d-inline-flex gap-2">

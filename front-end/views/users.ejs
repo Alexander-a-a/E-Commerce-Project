@@ -75,11 +75,11 @@
                                             <td>
                                                 <%= u.totalItemsPurchased %>
                                             </td>
-                                            <td class="dt">
-                                                <%- (u.createdAt || "" ).replace("T", "<br>" ).replace(".000Z", "Z" ) %>
+                                            <td>
+                                                <%= u.createdAtFormatted || u.createdAt %>
                                             </td>
-                                            <td class="dt">
-                                                <%- (u.updatedAt || "" ).replace("T", "<br>" ).replace(".000Z", "Z" ) %>
+                                            <td>
+                                                <%= u.updatedAtFormatted || u.updatedAt %>
                                             </td>
                                             <td class="text-end">
                                                 <div class="d-inline-flex gap-2">

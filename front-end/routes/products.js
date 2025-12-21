@@ -4,6 +4,20 @@ var axios = require("axios");
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 
+function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d
+    .toLocaleString("en-GB", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+    .replace(",", "");
+}
+
 function handleAuthFail(res, err) {
   const status = err.response?.status;
   if (status === 401 || status === 403) {
@@ -12,6 +26,7 @@ function handleAuthFail(res, err) {
     res.redirect("/auth/login");
     return true;
   }
+  return false;
 }
 
 // Get all products
@@ -31,7 +46,11 @@ router.get("/", async function (req, res, next) {
 
     const body = apiResponse.data;
     const data = body.data || {};
-    const products = data.products || [];
+    const products = (data.products || []).map((p) => ({
+      ...p,
+      createdAtFormatted: formatDate(p.createdAt),
+      updatedAtFormatted: formatDate(p.updatedAt)
+    }))
 
     res.render("products", {
       products,
