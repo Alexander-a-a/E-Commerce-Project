@@ -376,7 +376,7 @@ Search:
 
 Init/Seeding
 
-- `POST /init` - initializes the database with products, categories and brands form the Ooroff API
+- `POST /init` - initializes the database with products, categories and brands form the Noroff API
     - Only run on a fresh DB. Returns 400 if already initialized
 
 Docs:
