@@ -296,12 +296,15 @@ Auth:
 
 Products:
 
-- `GET /products` - Get all products (non-deleted)
+- `GET /products` - Get all products (non-deleted) for users and guests but includes deleted if user is admin
 - `GET /products/:id` - Get a single product by ID including brand and category names
 
 - `POST /products` (Admin) - Create product
 - `PUT /products/:id` (Admin) - Update product
 - `DELETE /products/:id` (Admin) - Soft delete product
+
+- `GET /products/deleted` (Admin) - Shows only deleted
+
 
 Categories:
 
@@ -326,9 +329,11 @@ Cart:
 (Authenticated user)
 
 - `GET /cart` - Get current users cart with items
-- `POST /cart` - Add product to cart
+- `POST /cart` - Add product to cart if same product is added again it increases quantity 
+    - Body: `productId`, `quantity`
 - `POST /cart/checkout/now` - Checkout the current cart: create an order + order items, apply membership discount, update stock and empty the cart
 - `DELETE /cart` - Removes item from users cart by product ID in request body
+    - Body: `productId`
 
 - `DELETE /cart/:userId/clear` (Admin) - Admin can clear cart for user
 
@@ -364,6 +369,12 @@ Search:
     * partial <strong>name</strong> (LIKE)
     * exact <strong>brand name</strong>
     * exact <strong>category name</strong>
+    - hides soft-deleted for users and guests but shows for admin
+
+Init/Seeding
+
+- `POST /init` - initializes the database with products, categories and brands form the noroff API
+    - Only run on a fresh DB. Returns 400 if already initialized
 
 Docs:
 
