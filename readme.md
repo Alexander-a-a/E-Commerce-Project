@@ -326,11 +326,11 @@ Cart:
 (Authenticated user)
 
 - `GET /cart` - Get current users cart with items
-- `POST /cart/items` - Add product to cart
+- `POST /cart` - Add product to cart
 - `POST /cart/checkout/now` - Checkout the current cart: create an order + order items, apply membership discount, update stock and empty the cart
-- `DELETE /cart/items` - Removes item from users cart by product ID
+- `DELETE /cart` - Removes item from users cart by product ID in request body
 
-- `DELETE /cart/:id/clear` (Admin) - Admin can delete cart for user
+- `DELETE /cart/:userId/clear` (Admin) - Admin can clear cart for user
 
 Order:
 
@@ -340,7 +340,6 @@ Order:
     * Admin: can view any order
 
 - `GET /order/admin` (Admin) - Get all orders
-- `POST /order` (User) - Create order from current users cart
 - `PUT /order/:id` (Admin) - Update order status
 
 Membership:
