@@ -1,5 +1,6 @@
 var express = require("express");
 var router = express.Router();
+const isAdmin = require("../middleware/isAdmin");
 const db = require('../models');
 const MembershipService = require('../services/MembershipService');
 const RoleService = require('../services/RoleService');
@@ -18,10 +19,17 @@ const initService = new InitService(db, membershipService, roleService, userServ
  *   post:
  *     summary: Initialize and seed the database
  *     description: |
- *       Populates the database with initial data from the Noroff API, default roles,
- *       membership levels, and the initial Admin user.
- *       This endpoint should only be called once on a fresh database.
+ *       Populates the database with:
+ *       - Default roles
+ *       - Membership levels
+ *       - Initial Admin user
+ *       - Products imported from the Noroff API
+ *
+ *       This endpoint should only be called **once** on a fresh database.
+ *       Only Admin users can access this endpoint.
  *     tags: [Init]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Database seeded successfully
@@ -54,12 +62,16 @@ const initService = new InitService(db, membershipService, roleService, userServ
  *                           example: 1
  *       400:
  *         description: Database already initialized
+ *       401:
+ *         description: Unauthorized - missing or invalid token
+ *       403:
+ *         description: Forbidden - only admins can initialize the database
  *       500:
  *         description: Error while seeding the database
  */
 
 
-router.post("/", async function (req, res, next) {
+router.post("/", isAdmin, async function (req, res, next) {
   try {
     const result = await initService.init();
 

@@ -14,12 +14,34 @@ class ProductService {
       throw err;
     }
 
-    const { name, price, description, imageUrl, brandId, categoryId, quantity } =
-      payload;
+    const {
+      name,
+      price,
+      description,
+      imageUrl,
+      brandId,
+      categoryId,
+      quantity,
+    } = payload;
 
     const nameNorm = (name || "").trim();
     const priceNorm = String(price ?? "").trim();
     const descriptionNorm = (description || "").trim();
+
+    if (imageUrl === undefined || imageUrl === null) {
+      const err = new Error("Image is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    if (typeof imageUrl !== "string")  {
+      const err = new Error("Image must be a string");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+    
     const imageNorm = (imageUrl || "").trim();
     const brandIdNorm = Number(brandId);
     const categoryIdNorm = Number(categoryId);
@@ -32,7 +54,7 @@ class ProductService {
     }
 
     const existingProduct = await this.Products.findOne({
-      where: { name: nameNorm, isDeleted: false }
+      where: { name: nameNorm, isDeleted: false },
     });
 
     if (existingProduct) {
@@ -58,6 +80,13 @@ class ProductService {
 
     if (!imageNorm) {
       const err = new Error("Image is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    if(!/^https?:\/\/\S+/i.test(imageNorm)) {
+      const err = new Error("Image must be a valid URL (http/https)");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
@@ -297,13 +326,38 @@ class ProductService {
       throw err;
     }
 
-    const { name, price, description, imageUrl, image, brandId, categoryId, quantity } =
-      payload;
+    const {
+      name,
+      price,
+      description,
+      imageUrl,
+      image,
+      brandId,
+      categoryId,
+      quantity,
+    } = payload;
 
     const nameNorm = (name || "").trim();
     const priceNorm = String(price ?? "").trim();
     const descriptionNorm = (description || "").trim();
-    const imageUrlNorm = (imageUrl || image || "").trim();
+
+    const imageValue = imageUrl ?? image;
+
+    if (imageValue === undefined || imageValue === null) {
+      const err = new Error("Image is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    if (typeof imageValue !== "string")  {
+      const err = new Error("Image must be a string");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    const imageNorm = imageValue.trim();
     const brandIdNorm = Number(brandId);
     const categoryIdNorm = Number(categoryId);
 
@@ -318,8 +372,8 @@ class ProductService {
       where: {
         name: nameNorm,
         isDeleted: false,
-        id: { [Op.ne]: productIdNorm }
-      }
+        id: { [Op.ne]: productIdNorm },
+      },
     });
 
     if (existingNameProduct) {
@@ -343,8 +397,15 @@ class ProductService {
       throw err;
     }
 
-    if (!imageUrlNorm) {
+    if (!imageNorm) {
       const err = new Error("Image is required");
+      err.httpStatus = 400;
+      err.code = "APP_BAD_REQUEST";
+      throw err;
+    }
+
+    if(!/^https?:\/\/\S+/i.test(imageNorm)) {
+      const err = new Error("Image must be a valid URL (http/https)");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
@@ -366,14 +427,14 @@ class ProductService {
       throw err;
     }
 
-    if (!brandIdNorm) {
+    if (brandId === undefined || brandId === null) {
       const err = new Error("BrandId is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
 
-    if (!categoryIdNorm) {
+    if (categoryId === undefined || categoryId === null) {
       const err = new Error("CategoryId is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
@@ -410,11 +471,33 @@ class ProductService {
       throw err;
     }
 
+    const existingBrand = await this.Brand.findOne({
+      where: { id: brandIdNorm },
+    });
+
+    if (!existingBrand) {
+      const err = new Error("Brand not found");
+      err.httpStatus = 404;
+      err.code = "APP_NOT_FOUND";
+      throw err;
+    }
+
+    const existingCategory = await this.Category.findOne({
+      where: { id: categoryIdNorm },
+    });
+
+    if (!existingCategory) {
+      const err = new Error("Category not found");
+      err.httpStatus = 404;
+      err.code = "APP_NOT_FOUND";
+      throw err;
+    }
+
     await existingProduct.update({
       name: nameNorm,
       price: priceNumber,
       description: descriptionNorm,
-      imageUrl: imageUrlNorm,
+      imageUrl: imageNorm,
       brandId: brandIdNorm,
       categoryId: categoryIdNorm,
       quantity: quantityNumber,
@@ -474,7 +557,7 @@ class ProductService {
       throw err;
     }
 
-    const { name, category, brand, includeDeleted} = payload;
+    const { name, category, brand, includeDeleted } = payload;
 
     const nameNorm = (name || "").trim();
     const categoryNorm = (category || "").trim();
@@ -541,9 +624,14 @@ class ProductService {
         { replacements }
       );
 
+      const normalizeRows = rows.map((row) => ({
+        ...row,
+        isDeleted: !!row.isDeleted,
+      }));
+
       return {
-        items: rows,
-        total: rows.length,
+        items: normalizeRows,
+        total: normalizeRows.length,
       };
     } catch (err) {
       err.httpStatus = err.httpStatus || 500;
