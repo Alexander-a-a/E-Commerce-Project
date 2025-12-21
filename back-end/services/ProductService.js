@@ -35,13 +35,13 @@ class ProductService {
       throw err;
     }
 
-    if (typeof imageUrl !== "string")  {
+    if (typeof imageUrl !== "string") {
       const err = new Error("Image must be a string");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
-    
+
     const imageNorm = (imageUrl || "").trim();
     const brandIdNorm = Number(brandId);
     const categoryIdNorm = Number(categoryId);
@@ -85,7 +85,7 @@ class ProductService {
       throw err;
     }
 
-    if(!/^https?:\/\/\S+/i.test(imageNorm)) {
+    if (!/^https?:\/\/\S+/i.test(imageNorm)) {
       const err = new Error("Image must be a valid URL (http/https)");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
@@ -136,14 +136,18 @@ class ProductService {
       throw err;
     }
 
-    if (quantity === undefined || quantity === null) {
+    const quantityRaw = quantity ?? "";
+
+    const quantityTrimmed = String(quantityRaw).trim();
+
+    if (quantityTrimmed === "") {
       const err = new Error("Quantity is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
 
-    const quantityNumber = Number(quantity);
+    const quantityNumber = Number(quantityTrimmed);
 
     if (!Number.isInteger(quantityNumber) || quantityNumber < 0) {
       const err = new Error("Quantity must be a non-negative integer");
@@ -350,7 +354,7 @@ class ProductService {
       throw err;
     }
 
-    if (typeof imageValue !== "string")  {
+    if (typeof imageValue !== "string") {
       const err = new Error("Image must be a string");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
@@ -404,7 +408,7 @@ class ProductService {
       throw err;
     }
 
-    if(!/^https?:\/\/\S+/i.test(imageNorm)) {
+    if (!/^https?:\/\/\S+/i.test(imageNorm)) {
       const err = new Error("Image must be a valid URL (http/https)");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
@@ -455,14 +459,18 @@ class ProductService {
       throw err;
     }
 
-    if (quantity === undefined || quantity === null) {
+    const quantityRaw = quantity ?? "";
+
+    const quantityTrimmed = String(quantityRaw).trim();
+
+    if (quantityTrimmed === "") {
       const err = new Error("Quantity is required");
       err.httpStatus = 400;
       err.code = "APP_BAD_REQUEST";
       throw err;
     }
 
-    const quantityNumber = Number(quantity);
+    const quantityNumber = Number(quantityTrimmed);
 
     if (!Number.isInteger(quantityNumber) || quantityNumber < 0) {
       const err = new Error("Quantity must be a non-negative integer");
