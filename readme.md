@@ -346,6 +346,7 @@ Order:
 
 - `GET /order/admin` (Admin) - Get all orders
 - `PUT /order/:id` (Admin) - Update order status
+    - Body: `status`
 
 Membership:
 
@@ -354,6 +355,7 @@ Membership:
 - `GET /membership` (Admin) - Get all memberships
 - `GET /membership/:id` (Admin) - Get membership by ID
 - `PUT /membership/:id` (Admin) - Update discountPercent
+    - Body: `discountPercent`
 
 Users:
 
@@ -362,6 +364,7 @@ Users:
 - `GET /users` (Admin) - Get all users
 - `GET /users/:id` (Admin) - Get user by ID
 - `PUT /users/:id` (Admin) - Update user role (roleName)
+    - Body: `roleName`
 
 Search: 
 
@@ -373,7 +376,7 @@ Search:
 
 Init/Seeding
 
-- `POST /init` - initializes the database with products, categories and brands form the noroff API
+- `POST /init` - initializes the database with products, categories and brands form the Ooroff API
     - Only run on a fresh DB. Returns 400 if already initialized
 
 Docs:
