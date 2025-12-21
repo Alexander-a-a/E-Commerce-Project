@@ -25,7 +25,6 @@ const initService = new InitService(db, membershipService, roleService, userServ
  *       - Products imported from the Noroff API
  *
  *       This endpoint should only be called **once** on a fresh database.
- *       Only Admin users can access this endpoint.
  *     tags: [Init]
  *     responses:
  *       200:
@@ -59,10 +58,6 @@ const initService = new InitService(db, membershipService, roleService, userServ
  *                           example: 1
  *       400:
  *         description: Database already initialized
- *       401:
- *         description: Unauthorized - missing or invalid token
- *       403:
- *         description: Forbidden - only admins can initialize the database
  *       500:
  *         description: Error while seeding the database
  */
