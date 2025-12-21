@@ -67,7 +67,7 @@ the Admin front-end only uses the public API endpoints (no direct DB/Sequelize u
 
 <strong>Back-end API</strong>
 
-* Node.js
+* Node.js: v22.17.1
 * Express
 * Sequelize
 * MySQL
